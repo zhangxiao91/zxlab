@@ -1,66 +1,66 @@
 # Boopi Desktop
 
-Boopi Desktop is a small, transparent macOS companion built from zxlab's existing
-Codex v2 pet atlas. It stays above ordinary windows, keeps its own position and
-size, and exposes quiet controls from the menu bar.
+A local macOS companion with a nose pocket. Tauri owns the lifecycle, tray,
+autostart and Rust storage; AppKit owns the desktop character, gesture zones,
+glass panels, clipboard, drag sessions, settings and global hotkeys. The React
+surface is retained as a browser-only prototype, not the native app UI.
 
-## Local development
+## Use
 
-```bash
-npm run check
-npm test
-npm run dev
+- Hover over the nose to unfold three main actions and two custom buttons.
+  Click to pin the menu. The menu never moves the pet's foot anchor.
+- Drop files, image files, text, links, or PNG/TIFF pasteboard images onto the
+  nose. Files are copied, never moved. Success appears only after storage commits.
+- Double-click the belly below the nose to copy the latest saved item. Text and
+  links are copied verbatim. Files use native file URLs; decodable images also
+  provide PNG/TIFF clipboard data. The saved item is not removed.
+- Files emerge beneath the enlarged nose. Drag the preview to Finder or another
+  app. A successful drag, another belly double-click, or Escape retracts it.
+  Canceled drags remain available. There is no automatic dismissal timer.
+- Drag the body or belly past a five-point threshold to move the pet.
+- Right-click the menu-bar icon and choose **自定义按钮与快捷键…**. The two slots
+  support URLs, applications, files/folders, Shortcuts, fixed text, and clipboard
+  collection. No background clipboard monitoring or shell action is included.
+
+Global defaults: Control–Option–Command with B (collection), R (retrieve),
+S (collect clipboard), 1 and 2 (custom slots). The native settings window allows
+changing them and reports conflicts. Within Boopi: Command–F searches, Command–C
+copies the selected collection item, arrow keys navigate the table, Escape closes.
+The application menu also exposes collection, search, retrieval and settings.
+
+## Local data and limits
+
+Existing item IDs and directories remain compatible. Storage is in
+`~/Library/Application Support/dev.zxlab.boopi/pocket`. Items commit by renaming a
+complete directory, and same-name files remain independent. `interactions.json`
+beside `boopi.json` stores the two actions, hotkeys and native foot anchor.
+
+Files are limited to 256 MB, text to 2 MB; folders and symlinks are rejected
+(compress folders first). Images above 40 megapixels or those that fail decoding
+are copied as files with a visible warning rather than decoded into the clipboard.
+Search covers saved text and names, not file contents. No cloud upload, history
+collection, Accessibility access, LLM, deletion or backup management is included.
+
+macOS 26 uses NSGlassEffectView/NSGlassEffectContainerView. Earlier macOS versions
+use NSVisualEffectView. Reduced motion and reduced transparency are respected.
+At a display edge auxiliary panels change placement; extension is capped when
+there is no room above the pet, without relocating its foot.
+
+## Development and verification
+
+Requires Apple's command-line SDK and Swift compiler in addition to Rust/Node.
+`build.rs` compiles the native Swift module into the application.
+
+```sh
+npm run dev:boopi                       # from repository root
+npm run check:boopi
+npm run test:boopi
+apps/boopi-desktop/scripts/test-native.sh
+cargo test --manifest-path apps/boopi-desktop/src-tauri/Cargo.toml
+npm run build:boopi
 ```
 
-## Build the macOS app
-
-```bash
-npm run build:desktop
-```
-
-The unsigned local application is written under
-`src-tauri/target/release/bundle/macos/Boopi.app`.
-
-## Controls
-
-- Drag Boopi to move it. The position is restored on the next launch.
-- Move the pointer over Boopi to use the sixteen look directions.
-- Click Boopi for a short, finite action sequence.
-- Use the menu bar icon to hide or show Boopi, enable quiet mode, change size,
-  control launch at login, or quit.
-
-No model provider key or zxlab server credential is bundled in the app.
-
-## Nose pocket
-
-Hover over the nose for 320 ms to unfold the glass shortcuts, or click to keep
-those shortcuts open. Click again or press Escape to collapse. Recent, collection,
-and search share the same local pocket. Drag the body to move Boopi while the
-pocket is closed. Transparent space passes mouse events through to the desktop.
-The window stays inside the current display when expanded and restores its prior
-position on collapse.
-
-Drop files (including image files), plain text, or HTTP(S) links onto the nose.
-Files are **copied**, never moved, into the app data directory's `pocket` folder
-(`~/Library/Application Support/dev.zxlab.boopi/pocket` on macOS). Each item has an
-independent directory, so identical filenames do not overwrite each other. A
-complete item directory is renamed into place before success is reported.
-Retrieve files with Finder, copy text, or explicitly open links. No dropped file
-is automatically executed and no content is uploaded.
-
-Current limits: 256 MB per file, 2 MB per text item; folders and symbolic links
-are rejected (compress a folder first). Image files work; promised files and raw
-image-only pasteboard data from other applications are not supported yet.
-Collection search matches filenames and saved text, not file contents. This
-version does not yet include deletion, export/backup management, or thumbnails.
-
-The glass uses translucent WebView surfaces and GSAP separation/retraction; it
-is an approximation of the requested Liquid Glass style, not Apple's native
-Liquid Glass material or desktop-wide refraction. Reduced motion is respected.
-The browser preview uses isolated localStorage for text/link demonstrations and
-cannot save native files or reveal them in Finder.
-
-Development-only state sheet: `http://localhost:4175/nose-pocket.preview.html`.
-Validation: `npm test`, `cargo test --manifest-path src-tauri/Cargo.toml`,
-`npm run check`, and `npm run build:desktop`. Native Finder/pasteboard gestures
-must be checked in the built app separately from the simulated DOM tests.
+The local app is `src-tauri/target/release/bundle/macos/Boopi.app`. It is not
+notarized for distribution. Native tests use a unique test pasteboard and never
+overwrite the user's general clipboard. See VERIFICATION.md for observed native
+acceptance versus automated coverage and remaining checks.

@@ -1,31 +1,73 @@
-# Nose pocket verification — 2026-09-13
+# Native Boopi verification — 2026-09-14
 
-Scope: local macOS Boopi desktop app, first two product directions only.
+Scope: Tauri/Rust pocket storage with native AppKit interaction. Existing item
+IDs and storage remain in place. No history collection, Accessibility capture,
+LLM or cloud service is added.
 
-## Passed
+## Automated checks passed
 
 - TypeScript and Cargo checks.
-- 11 frontend tests: existing motion plus URI/text selection, opening and Escape,
-  durable-save acknowledgement timing, visible failure, and selected-item copy.
-- 2 Rust storage tests: independent copies survive original removal, duplicate
-  names stay separate, text/link persistence, rejected empty/oversized input,
-  rejected directory, no committed item on failed save, traversal ID rejection.
-- Desktop release build and full repository production build.
-- Astro `/lab/` and Boopi Vite module HTTP checks; development servers available.
-- Real built macOS app: nose menu expands; click pins it; collection opens;
-  an image saved during this session remains visible across app restarts;
-  Finder retrieval selects the saved app-data copy; search displays an empty
-  result for a nonmatching query. Screens were inspected through Computer Use.
+- 11 frontend tests for the retained browser prototype; these do not test AppKit.
+- 36 native checks: panel placement for positive/negative display coordinates,
+  stationary anchor inputs, interrupted spring reversal, legacy setting defaults,
+  native text/link/file/PNG/JPEG pasteboard representations, missing-file clipboard
+  preservation, invalid-image fallback, real hotkey registration conflict and rollback.
+  Tests use a unique test pasteboard, not the general clipboard.
+- 2 Rust storage tests: durable independent copies, duplicate names, text/link
+  persistence, input limits, failed-save cleanup and traversal rejection.
+- macOS release app build, repository production build (53 pages), and site link
+  verification (57 pages, 813 links).
+- Existing Astro server on port 4321 reused; `/lab/` responds 200 and contains
+  Boopi. Existing Vite prototype on port 4175 responds 200.
 
-## Boundaries
+## Native observations and user confirmation
 
-The saving gesture that produced that image was not driven or observed by the
-agent. Native text/link drops from individual source applications, raw image
-pasteboards, multi-display behavior, long-running CPU/battery use, and pointer
-passthrough during a Finder drag still need hands-on acceptance. DOM tests are
-not a substitute for those native gestures.
+Machine: macOS 26.5.2, Apple Silicon, Swift 6.3.2 SDK.
 
-Glass is a WebView approximation, not native Apple Liquid Glass. Files are
-limited to 256 MB, text to 2 MB; folders and symlinks are rejected. No history,
-Accessibility collection, LLM processing, cloud storage, or production service
-change is included. The local .app is unsigned for distribution.
+- Built native app launches, renders the existing atlas, and shows its application
+  menu and native settings/search panels.
+- Existing saved image remains listed after restart.
+- Settings reject duplicate shortcuts; restoring the valid combination saves.
+- Belly accessibility activation retrieves the existing image, stretches the
+  character, and a repeated activation retracts it. This does not establish
+  physical double-click gesture correctness.
+- Native glass menu unfolds around the nose. Primary-window captures show a
+  stable foot during retrieval and retraction; no quantitative 1-point acceptance
+  across physical display corners has been performed.
+- The user explicitly confirmed that physical Control–Option–Command–R triggers
+  retrieval/retraction. Other physical shortcut combinations remain unverified.
+- Removed an accessibility-tree regression: placing controls from auxiliary
+  windows under the pet window caused native UI queries to time out. Each panel
+  now owns its own accessibility hierarchy, and queries respond again.
+
+## Failed or inconclusive attempts
+
+Tool-generated hotkeys sent to Finder did not reach the Carbon callback. Changing
+its event target did not change that result, so the speculative target change
+was reverted. The user's successful physical hotkey check distinguishes this
+from a confirmed application hotkey failure. Temporary instrumentation is removed.
+
+Automated Finder paste attempts did not establish the intended image result:
+foreground/Quick Look state changed and unrelated clipboard contents remained.
+Duplicate-item prompts were stopped without choosing replacement. No cross-app
+paste success is claimed. The user did not observe the subsequent drag/paste
+check, so that check remains open.
+
+## Acceptance still required
+
+- Actual text, URL, PNG/JPEG and ordinary-file drops from named source apps;
+  save feedback, failures and restart retrieval for each.
+- Finder file paste, image paste into a document/chat draft, native file drag to
+  Finder and an attachment target, and cancel-then-retry drag behavior.
+- Inactive first hover/click/double-click/drop, focus retention, transparent-area
+  passthrough and physical movement threshold versus double-click.
+- Four physical screen corners, different scales and multiple displays with
+  measured anchor deviation <= 1 logical point; rapid gesture reversals.
+- All six custom actions end to end, invalid-target reselection, all hotkeys after
+  restart, older macOS material fallback, and accessibility display preferences.
+- Escape is handled when Boopi receives keyboard events. Dismissal while another
+  application keeps keyboard focus has not been established.
+
+The local app is not notarized for distribution. Build/test success is separate
+from the remaining native acceptance above. Files are limited to 256 MB and text
+to 2 MB; folders/symlinks are rejected. Clipboard image decode is capped at 40 MP.

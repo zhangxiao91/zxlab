@@ -9,7 +9,8 @@
     "build": "vite build",
     "build:desktop": "tauri build --config src-tauri/tauri.conf.json",
     "check": "tsc --noEmit --pretty false && cargo check --manifest-path src-tauri/Cargo.toml",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:native": "sh scripts/test-native.sh"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.1",

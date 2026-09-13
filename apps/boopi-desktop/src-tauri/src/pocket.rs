@@ -17,7 +17,7 @@ fn read_item(root: &Path, id: &str) -> Result<Item, String> {
     valid_id(id)?;
     serde_json::from_slice(&fs::read(root.join(id).join("item.json")).map_err(error)?).map_err(error)
 }
-fn list(root: &Path) -> Result<Vec<Item>, String> {
+pub(crate) fn list(root: &Path) -> Result<Vec<Item>, String> {
     if !root.exists() { return Ok(vec![]); }
     let mut items = vec![];
     for entry in fs::read_dir(root).map_err(error)? {
@@ -29,7 +29,7 @@ fn list(root: &Path) -> Result<Vec<Item>, String> {
     items.sort_by(|a,b| b.created_at.cmp(&a.created_at).then(b.id.cmp(&a.id)));
     Ok(items)
 }
-fn store(root: &Path, path: Option<&Path>, text: Option<&str>) -> Result<Item, String> {
+pub(crate) fn store(root: &Path, path: Option<&Path>, text: Option<&str>) -> Result<Item, String> {
     fs::create_dir_all(root).map_err(error)?;
     let now = SystemTime::now().duration_since(UNIX_EPOCH).map_err(error)?;
     let id = format!("{}-{}", now.as_nanos(), std::process::id());
@@ -50,8 +50,8 @@ fn store(root: &Path, path: Option<&Path>, text: Option<&str>) -> Result<Item, S
             target.sync_all().map_err(error)?;
             (name, "file".to_string(), bytes, None)
         } else {
-            let content = text.ok_or("没有收到内容")?.trim();
-            if content.is_empty() { return Err("没有收到内容".into()); }
+            let content = text.ok_or("没有收到内容")?;
+            if content.trim().is_empty() { return Err("没有收到内容".into()); }
             if content.len() > MAX_TEXT { return Err("文字暂限 2 MB。".into()); }
             let is_link = (content.starts_with("https://") || content.starts_with("http://")) && !content.chars().any(char::is_whitespace);
             let name: String = content.chars().take(80).collect();
