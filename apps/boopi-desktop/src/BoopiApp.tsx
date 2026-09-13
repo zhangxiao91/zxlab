@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import NosePocket from "./NosePocket";
+import { native } from "./pocket-platform";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import gsap from "gsap";
 import {
   ambientDelay,
@@ -34,6 +42,7 @@ export default function BoopiApp() {
     size: "medium",
     launchAtLogin: false,
   });
+  const pocketActive = useRef(false);
   const [state, setState] = useState<PetState>("idle");
   const [frame, setFrame] = useState(0);
   const [message, setMessage] = useState("Boopi 在这里。");
@@ -50,7 +59,9 @@ export default function BoopiApp() {
   const frameRef = useRef(0);
   const completedLoops = useRef(0);
   const lastAmbientState = useRef<PetState | undefined>(undefined);
-  const manualIndex = useRef(Math.floor(Math.random() * MANUAL_SEQUENCES.length));
+  const manualIndex = useRef(
+    Math.floor(Math.random() * MANUAL_SEQUENCES.length),
+  );
   const manualSequence = useRef(false);
   const dragged = useRef(false);
   const previousWindowX = useRef<number | undefined>(undefined);
@@ -62,17 +73,20 @@ export default function BoopiApp() {
   const clearFrameTimer = () => window.clearTimeout(frameTimer.current);
   const clearAmbientTimer = () => window.clearTimeout(ambientTimer.current);
 
-  const showMessage = useCallback((nextMessage: string, tone: UiState = "default") => {
-    window.clearTimeout(messageTimer.current);
-    setMessage(nextMessage);
-    setMessageKey((value) => value + 1);
-    setMessageVisible(true);
-    if (tone !== "default") setUiState(tone);
-    messageTimer.current = window.setTimeout(() => {
-      setMessageVisible(false);
-      if (tone !== "error") setUiState("default");
-    }, 2_600);
-  }, []);
+  const showMessage = useCallback(
+    (nextMessage: string, tone: UiState = "default") => {
+      window.clearTimeout(messageTimer.current);
+      setMessage(nextMessage);
+      setMessageKey((value) => value + 1);
+      setMessageVisible(true);
+      if (tone !== "default") setUiState(tone);
+      messageTimer.current = window.setTimeout(() => {
+        setMessageVisible(false);
+        if (tone !== "error") setUiState("default");
+      }, 2_600);
+    },
+    [],
+  );
 
   const paintIdle = useCallback(() => {
     manualSequence.current = false;
@@ -86,7 +100,13 @@ export default function BoopiApp() {
 
   const scheduleAmbient = useCallback(() => {
     clearAmbientTimer();
-    if (preferences.quiet || reducedMotion.current || manualSequence.current) return;
+    if (
+      pocketActive.current ||
+      preferences.quiet ||
+      reducedMotion.current ||
+      manualSequence.current
+    )
+      return;
     ambientTimer.current = window.setTimeout(() => {
       const action = chooseAmbientAction(lastAmbientState.current);
       lastAmbientState.current = action.state;
@@ -102,7 +122,11 @@ export default function BoopiApp() {
   scheduleAmbientRef.current = scheduleAmbient;
 
   const runAnimation = useCallback(
-    (nextState: PetState, loops = Number.POSITIVE_INFINITY, done?: () => void) => {
+    (
+      nextState: PetState,
+      loops = Number.POSITIVE_INFINITY,
+      done?: () => void,
+    ) => {
       clearFrameTimer();
       const token = ++animationToken.current;
       setState(nextState);
@@ -132,7 +156,10 @@ export default function BoopiApp() {
         frameTimer.current = window.setTimeout(tick, current.frameMs);
       };
 
-      frameTimer.current = window.setTimeout(tick, PET_STATES[nextState].frameMs);
+      frameTimer.current = window.setTimeout(
+        tick,
+        PET_STATES[nextState].frameMs,
+      );
     },
     [],
   );
@@ -149,7 +176,15 @@ export default function BoopiApp() {
     let disposed = false;
     const cleanups: Array<() => void> = [];
 
-    void getPreferences()
+    void (
+      native
+        ? getPreferences()
+        : Promise.resolve({
+            quiet: false,
+            size: "medium" as const,
+            launchAtLogin: false,
+          })
+    )
       .then((value) => {
         if (disposed) return;
         preferencesRef.current = value;
@@ -167,41 +202,50 @@ export default function BoopiApp() {
         runAnimationRef.current("failed", 1, paintIdle);
       });
 
-    void listenForPreferences((value) => {
-      const previous = preferencesRef.current;
-      preferencesRef.current = value;
-      setPreferences(value);
-      setRuntimeError(null);
-      if (previous.quiet !== value.quiet) {
-        showMessage(
-          value.quiet ? "Boopi 进入安静模式。" : "Boopi 恢复轻声活动。",
-          "success",
-        );
-        startIdle();
-      } else if (previous.size !== value.size) {
-        const sizeLabel = value.size === "small" ? "小" : value.size === "large" ? "大" : "中";
-        showMessage(`Boopi 调整为${sizeLabel}尺寸。`, "success");
-        startIdle();
-      } else if (previous.launchAtLogin !== value.launchAtLogin) {
-        showMessage(
-          value.launchAtLogin ? "Boopi 会在登录时出现。" : "Boopi 不再随登录启动。",
-          "success",
-        );
-      }
-    }).then((unlisten) => {
-      if (disposed) unlisten();
-      else cleanups.push(unlisten);
-    });
+    if (native)
+      void listenForPreferences((value) => {
+        const previous = preferencesRef.current;
+        preferencesRef.current = value;
+        setPreferences(value);
+        setRuntimeError(null);
+        if (previous.quiet !== value.quiet) {
+          showMessage(
+            value.quiet ? "Boopi 进入安静模式。" : "Boopi 恢复轻声活动。",
+            "success",
+          );
+          startIdle();
+        } else if (previous.size !== value.size) {
+          const sizeLabel =
+            value.size === "small"
+              ? "小"
+              : value.size === "large"
+                ? "大"
+                : "中";
+          showMessage(`Boopi 调整为${sizeLabel}尺寸。`, "success");
+          startIdle();
+        } else if (previous.launchAtLogin !== value.launchAtLogin) {
+          showMessage(
+            value.launchAtLogin
+              ? "Boopi 会在登录时出现。"
+              : "Boopi 不再随登录启动。",
+            "success",
+          );
+        }
+      }).then((unlisten) => {
+        if (disposed) unlisten();
+        else cleanups.push(unlisten);
+      });
 
-    void listenForAppErrors((text) => {
-      setRuntimeError(text);
-      setUiState("error");
-      showMessage(text, "error");
-      runAnimationRef.current("failed", 1, paintIdle);
-    }).then((unlisten) => {
-      if (disposed) unlisten();
-      else cleanups.push(unlisten);
-    });
+    if (native)
+      void listenForAppErrors((text) => {
+        setRuntimeError(text);
+        setUiState("error");
+        showMessage(text, "error");
+        runAnimationRef.current("failed", 1, paintIdle);
+      }).then((unlisten) => {
+        if (disposed) unlisten();
+        else cleanups.push(unlisten);
+      });
 
     return () => {
       disposed = true;
@@ -237,7 +281,8 @@ export default function BoopiApp() {
   }, [messageKey, messageVisible]);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (manualSequence.current || dragged.current) return;
+    if (pocketActive.current || manualSequence.current || dragged.current)
+      return;
     const rect = event.currentTarget.getBoundingClientRect();
     const index = directionIndex(
       event.clientX - (rect.left + rect.width / 2),
@@ -256,11 +301,13 @@ export default function BoopiApp() {
   };
 
   const handlePointerLeave = () => {
-    if (dragged.current || manualSequence.current) return;
+    if (pocketActive.current || dragged.current || manualSequence.current)
+      return;
     startIdle();
   };
 
   const handleClick = () => {
+    if (pocketActive.current) return;
     if (dragged.current) {
       dragged.current = false;
       return;
@@ -280,14 +327,17 @@ export default function BoopiApp() {
     });
   };
 
-  const handlePointerDown = async (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) return;
+  const handlePointerDown = async (
+    event: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    if (event.button !== 0 || pocketActive.current) return;
     dragged.current = false;
     previousWindowX.current = undefined;
     clearAmbientTimer();
 
     const trackWindowMove = () => {
-      const delta = window.screenX - (previousWindowX.current ?? window.screenX);
+      const delta =
+        window.screenX - (previousWindowX.current ?? window.screenX);
       if (previousWindowX.current !== undefined && Math.abs(delta) >= 1) {
         dragged.current = true;
         manualSequence.current = true;
@@ -318,6 +368,18 @@ export default function BoopiApp() {
       startIdle();
     }
   };
+
+  const onPocketActive = useCallback(
+    (active: boolean) => {
+      pocketActive.current = active;
+      if (active) {
+        clearAmbientTimer();
+        paintIdle();
+        setMessageVisible(false);
+      } else startIdle();
+    },
+    [paintIdle, startIdle],
+  );
 
   const cell = spriteCell(state, frame);
   const scale = SCALE_BY_SIZE[preferences.size];
@@ -364,6 +426,7 @@ export default function BoopiApp() {
           <span className="pet-sprite" style={spriteStyle} aria-hidden="true" />
         </button>
       </div>
+      <NosePocket key={preferences.size} onActive={onPocketActive} />
     </main>
   );
 }

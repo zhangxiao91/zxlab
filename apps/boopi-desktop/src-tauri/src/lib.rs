@@ -1,3 +1,4 @@
+mod pocket;
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
@@ -46,6 +47,8 @@ impl Default for PetPreferences {
 struct RuntimeState {
     preferences: Mutex<PetPreferences>,
     path: PathBuf,
+    pocket_origin: Mutex<Option<PhysicalPosition<i32>>>,
+    hit_regions: Mutex<Vec<HitRegion>>,
 }
 
 fn default_size() -> String {
@@ -143,6 +146,8 @@ fn get_preferences(state: State<'_, RuntimeState>) -> Result<PetPreferences, Str
 
 #[tauri::command]
 fn start_pet_drag(window: WebviewWindow) -> Result<(), String> {
+    let state = window.state::<RuntimeState>();
+    if state.pocket_origin.lock().map_err(|e| e.to_string())?.is_some() { return Ok(()); }
     window.start_dragging().map_err(|error| error.to_string())
 }
 
@@ -159,6 +164,46 @@ fn save_current_position(
     Ok(())
 }
 
+#[derive(Clone, Deserialize)]
+struct HitRegion { x: f64, y: f64, width: f64, height: f64 }
+#[tauri::command]
+fn set_pocket_regions(state: State<'_, RuntimeState>, regions: Vec<HitRegion>) -> Result<(), String> {
+    if regions.len() > 12 || regions.iter().any(|r| ![r.x, r.y, r.width, r.height].iter().all(|n| n.is_finite()) || r.width < 0.0 || r.height < 0.0) {
+        return Err("无效窗口区域".into());
+    }
+    *state.hit_regions.lock().map_err(|e| e.to_string())? = regions;
+    Ok(())
+}
+
+#[tauri::command]
+fn set_pocket_expanded(window: WebviewWindow, state: State<'_, RuntimeState>, expanded: bool) -> Result<(), String> {
+    let mut origin = state.pocket_origin.lock().map_err(|e| e.to_string())?;
+    if expanded == origin.is_some() { return Ok(()); }
+    let preferences = state.preferences.lock().map_err(|e| e.to_string())?;
+    let old_size = window.outer_size().map_err(|e| e.to_string())?;
+    let old_position = window.outer_position().map_err(|e| e.to_string())?;
+    let factor = window.scale_factor().map_err(|e| e.to_string())?;
+    let (width, height) = if expanded { (360.0, 560.0) } else { window_size(&preferences.size) };
+    let position = if expanded {
+        let x = old_position.x + (old_size.width as i32 - (width * factor).round() as i32) / 2;
+        let y = old_position.y + old_size.height as i32 - (height * factor).round() as i32;
+        if let Some(monitor) = window.current_monitor().map_err(|e| e.to_string())? {
+            let area = monitor.work_area();
+            PhysicalPosition::new(
+                x.clamp(area.position.x, (area.position.x + area.size.width as i32 - (width * factor) as i32).max(area.position.x)),
+                y.clamp(area.position.y, (area.position.y + area.size.height as i32 - (height * factor) as i32).max(area.position.y)),
+            )
+        } else { PhysicalPosition::new(x, y) }
+    } else { origin.unwrap_or(old_position) };
+    window.set_size(LogicalSize::new(width, height)).map_err(|e| e.to_string())?;
+    if let Err(error) = window.set_position(position) {
+        let _ = window.set_size(old_size);
+        return Err(error.to_string());
+    }
+    *origin = if expanded { Some(old_position) } else { None };
+    Ok(())
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_autostart::init(
@@ -168,19 +213,28 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_preferences,
             start_pet_drag,
-            save_current_position
+            save_current_position,
+            set_pocket_expanded,
+            set_pocket_regions,
+            pocket::pocket_list,
+            pocket::pocket_store,
+            pocket::pocket_action,
+            pocket::pocket_drag_text
         ])
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             let config_dir = app.path().app_config_dir()?;
+            app.manage(pocket::Pocket { root: app.path().app_data_dir()?.join("pocket"), lock: Mutex::new(()) });
             let preferences_path = config_dir.join("boopi.json");
             let mut preferences = read_preferences(&preferences_path);
             preferences.launch_at_login = app.autolaunch().is_enabled().unwrap_or(false);
             app.manage(RuntimeState {
                 preferences: Mutex::new(preferences.clone()),
                 path: preferences_path,
+                pocket_origin: Mutex::new(None),
+                hit_regions: Mutex::new(Vec::new()),
             });
 
             let window = app
@@ -294,6 +348,7 @@ pub fn run() {
                             let _ = menu_small.set_checked(size == "small");
                             let _ = menu_medium.set_checked(size == "medium");
                             let _ = menu_large.set_checked(size == "large");
+                            let _ = set_pocket_expanded(window.clone(), app.state::<RuntimeState>(), false);
                             if let Err(error) = resize_window(&window, size) {
                                 emit_error(app, format!("Boopi 无法调整尺寸：{error}"));
                                 return;
@@ -336,6 +391,26 @@ pub fn run() {
                 })
                 .build(app)?;
 
+            // Hit-test the transparent window without Accessibility or screen capture.
+            // Cursor polling also restores events when the cursor re-enters a visible control.
+            let hit_window = window.clone();
+            let hit_app = app.handle().clone();
+            std::thread::spawn(move || {
+                let mut ignored = false;
+                loop {
+                    std::thread::sleep(std::time::Duration::from_millis(80));
+                    if !hit_window.is_visible().unwrap_or(false) { continue; }
+                    let (Ok(cursor), Ok(position), Ok(factor)) = (hit_window.cursor_position(), hit_window.outer_position(), hit_window.scale_factor()) else { continue; };
+                    let state = hit_app.state::<RuntimeState>();
+                    let Ok(regions) = state.hit_regions.lock() else { continue; };
+                    if regions.is_empty() { continue; }
+                    let x = (cursor.x - position.x as f64) / factor;
+                    let y = (cursor.y - position.y as f64) / factor;
+                    let next = !regions.iter().any(|r| x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height);
+                    drop(regions);
+                    if next != ignored && hit_window.set_ignore_cursor_events(next).is_ok() { ignored = next; }
+                }
+            });
             window.show()?;
             Ok(())
         })

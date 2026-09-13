@@ -46,3 +46,15 @@
   --z-base: 1;
   --z-raised: 10;
 }
+
+:root {
+  --color-glass: oklch(98% 0.008 85 / 0.88);
+  --color-glass-edge: oklch(100% 0 0 / 0.95);
+  --color-glass-shade: oklch(84% 0.02 85 / 0.5);
+  --color-glass-hover: oklch(100% 0 0 / 0.98);
+  --shadow-glass:
+    inset 0 1px 1px var(--color-glass-edge),
+    inset 0 -1px 2px var(--color-glass-shade),
+    0 8px 22px oklch(20% 0.014 75 / 0.17);
+  --radius-glass: 26px;
+}

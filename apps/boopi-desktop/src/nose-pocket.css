@@ -1,0 +1,301 @@
+/* Hallmark · component: nose pocket · genre: playful · theme: ZX quiet utility
+ * states: default · hover · focus · active · disabled · loading · error · success
+ * Pre-emit critique: P4 H4 E4 S5 R5 V4
+ */
+.nose-pocket {
+  position: absolute;
+  left: 50%;
+  bottom: calc(91px * var(--pet-scale));
+  width: 0;
+  height: 0;
+  z-index: 20;
+}
+.nose-target {
+  position: absolute;
+  left: calc(-44px * var(--pet-scale));
+  top: calc(-58px * var(--pet-scale));
+  width: calc(88px * var(--pet-scale));
+  height: calc(78px * var(--pet-scale));
+  border: 0;
+  border-radius: 48%;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.nose-glint {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  transition: all var(--dur-short) var(--ease-out);
+}
+.nose-target:hover .nose-glint,
+.nose-target.is-hover .nose-glint,
+[data-open="true"] .nose-glint {
+  border-color: var(--color-glass-edge);
+  box-shadow: inset 0 1px 7px var(--color-glass-edge);
+}
+.nose-target:focus-visible,
+.glass-action:focus-visible,
+.pocket-shelf button:focus-visible,
+.pocket-search input:focus-visible,
+.is-focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.nose-target:active,
+.nose-target.is-active {
+  scale: 0.94;
+}
+.nose-target:disabled {
+  cursor: wait;
+}
+[data-receiving="true"] .nose-target {
+  scale: 1.15;
+  background: var(--color-glass-shade);
+  box-shadow: 0 0 22px var(--color-glass-edge);
+}
+.inhale-hint {
+  position: absolute;
+  width: 156px;
+  left: -78px;
+  top: -104px;
+  padding: 8px;
+  text-align: center;
+  font-size: var(--text-xs);
+  border-radius: 20px;
+  color: var(--color-ink);
+  background: var(--color-glass);
+}
+.pocket-actions {
+  position: absolute;
+  left: -144px;
+  top: -156px;
+  width: 288px;
+  height: 156px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 6px;
+}
+.glass-action {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  flex: 0 0 78px;
+  height: 70px;
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-glass);
+  background: linear-gradient(
+    155deg,
+    var(--color-glass-hover),
+    var(--color-glass)
+  );
+  color: var(--color-ink);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  cursor: pointer;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  transition:
+    background var(--dur-short),
+    border-radius var(--dur-short);
+}
+.glass-action:first-child,
+.glass-action:last-child {
+  margin-top: 30px;
+}
+.glass-action > span {
+  font-size: 25px;
+  line-height: 1.1;
+}
+.glass-action small {
+  position: absolute;
+  right: 9px;
+  top: 7px;
+  font-size: 10px;
+}
+.glass-action:hover,
+.glass-action.is-hover {
+  background: var(--color-glass-hover);
+  border-radius: 22px;
+}
+.glass-action:active,
+.glass-action.is-active {
+  scale: 0.95;
+}
+.glass-action:disabled,
+.glass-action.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pocket-shelf {
+  position: absolute;
+  bottom: 180px;
+  left: -168px;
+  width: 336px;
+  max-height: calc(100vh - 285px);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--color-glass-edge);
+  border-radius: 24px;
+  background: var(--color-glass);
+  color: var(--color-ink);
+  backdrop-filter: blur(30px) saturate(1.4);
+  -webkit-backdrop-filter: blur(30px) saturate(1.4);
+  box-shadow: var(--shadow-glass);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.pocket-shelf header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pocket-shelf h1 {
+  font-size: 17px;
+  margin: 0;
+  font-weight: 650;
+}
+.pocket-shelf header p {
+  font-size: 11px;
+  color: var(--color-muted);
+  margin: 5px 0 10px;
+}
+.pocket-shelf button {
+  border: 0;
+  color: var(--color-ink);
+  cursor: pointer;
+  background: transparent;
+  min-height: 32px;
+  white-space: nowrap;
+}
+.pocket-shelf .shelf-close {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  background: var(--color-glass-shade);
+  font-size: 21px;
+}
+.pocket-items {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.pocket-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--color-rule);
+}
+.item-kind,
+.pocket-item time {
+  font-size: 10px;
+  color: var(--color-muted);
+}
+.pocket-item h2 {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.item-actions button {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 12px;
+  background: var(--color-glass-hover);
+}
+.item-actions button:hover {
+  background: var(--color-glass-shade);
+}
+.pocket-search {
+  font-size: 11px;
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 10px;
+}
+.pocket-search input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: 12px;
+  padding: 9px;
+  background: var(--color-glass-hover);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 13px;
+}
+.pocket-empty {
+  padding: 12px 0 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.pocket-empty span {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.pocket-feedback {
+  position: absolute;
+  top: 31px;
+  left: -80px;
+  width: 160px;
+  padding: 7px 10px;
+  border-radius: 14px;
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-status);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  max-height: 65px;
+  overflow: auto;
+}
+[data-phase="error"] .pocket-feedback,
+[data-phase="error"] .glass-action {
+  color: var(--color-error);
+  background: var(--color-error-paper);
+}
+[data-phase="success"] .pocket-feedback {
+  color: var(--color-success);
+  background: var(--color-success-paper);
+}
+[data-phase="loading"] .nose-glint {
+  border-color: var(--color-focus);
+  opacity: 0.65;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nose-target,
+  .nose-glint,
+  .glass-action {
+    transition: none;
+  }
+}
+.pocket-shelf button:active {
+  scale: 0.96;
+}
+.pocket-shelf button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 340px) {
+  .pocket-shelf {
+    width: 304px;
+    left: -152px;
+  }
+}

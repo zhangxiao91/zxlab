@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Boopi · 鼻子菜单状态</title>
+  <link rel="stylesheet" href="/tokens.css" /><link
+    rel="stylesheet"
+    href="/src/nose-pocket.css"
+  />
+  <style>
+    body {
+      margin: 0;
+      padding: 32px;
+      font-family: var(--font-body);
+      color: var(--color-ink);
+      background: var(--color-paper);
+    }
+    h1 {
+      font-size: 22px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+    section {
+      height: 150px;
+      padding: 16px;
+      border: 1px solid var(--color-rule);
+      border-radius: 24px;
+    }
+    section > p {
+      font-size: 12px;
+    }
+    .glass-action {
+      margin: 0 !important;
+      position: relative;
+    }
+    .feedback {
+      font-size: 12px;
+    }
+    [data-phase="loading"] button {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    [data-phase="success"] button {
+      background: var(--color-success-paper);
+      color: var(--color-success);
+    }
+  </style>
+  <h1>鼻子菜单 · 八种状态</h1>
+  <p>交互演示请打开 <a href="/">Boopi</a>。这里用于检查外观与可读性。</p>
+  <main>
+    <section>
+      <p>默认</p>
+      <button class="glass-action"><span>▤</span>收藏</button>
+    </section>
+    <section>
+      <p>悬停</p>
+      <button class="glass-action is-hover"><span>▤</span>收藏</button>
+    </section>
+    <section>
+      <p>键盘焦点</p>
+      <button class="glass-action is-focus"><span>▤</span>收藏</button>
+    </section>
+    <section>
+      <p>按下</p>
+      <button class="glass-action is-active"><span>▤</span>收藏</button>
+    </section>
+    <section>
+      <p>不可用</p>
+      <button class="glass-action" disabled><span>▤</span>收藏</button>
+    </section>
+    <section data-phase="loading">
+      <p>保存中</p>
+      <button class="glass-action" disabled>正在收好…</button>
+    </section>
+    <section data-phase="error">
+      <p>保存失败</p>
+      <button class="glass-action">重试</button>
+      <p class="feedback">没有收好，请重试。</p>
+    </section>
+    <section data-phase="success">
+      <p>保存成功</p>
+      <button class="glass-action">取回</button>
+      <p class="feedback">已保存在这台 Mac。</p>
+    </section>
+  </main>
+</html>
