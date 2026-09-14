@@ -30,16 +30,18 @@ struct InteractionSettings: Codable {
   var hotkeys: [String] = [
     "ctrl+alt+cmd+b", "ctrl+alt+cmd+r", "ctrl+alt+cmd+s", "ctrl+alt+cmd+1", "ctrl+alt+cmd+2",
   ]
+  var showBodySeams = false
   var anchorX: Double?
   var anchorY: Double?
   init() {}
-  enum CodingKeys: String, CodingKey { case actions, hotkeys, anchorX, anchorY }
+  enum CodingKeys: String, CodingKey { case actions, hotkeys, anchorX, anchorY, showBodySeams }
   init(from decoder: Decoder) throws {
     let values = try decoder.container(keyedBy: CodingKeys.self)
     let a = try values.decodeIfPresent([CustomAction].self, forKey: .actions)
     if let a, a.count == 2 { actions = a }
     let h = try values.decodeIfPresent([String].self, forKey: .hotkeys)
     if let h, h.count == 5 { hotkeys = h }
+    showBodySeams = try values.decodeIfPresent(Bool.self, forKey: .showBodySeams) ?? false
     anchorX = try values.decodeIfPresent(Double.self, forKey: .anchorX)
     anchorY = try values.decodeIfPresent(Double.self, forKey: .anchorY)
   }

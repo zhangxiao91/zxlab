@@ -161,6 +161,12 @@ final class Companion: NSObject, NSSearchFieldDelegate, NSTableViewDataSource, N
     petWindow.ignoresMouseEvents =
       !(NSBezierPath(ovalIn: body).contains(p)
       || CGRect(x: 40, y: 0, width: 112, height: 24).contains(p))
+    if let menu {
+      let local = CGPoint(x: point.x - menu.frame.minX, y: point.y - menu.frame.minY)
+      menu.ignoresMouseEvents = !menuViews.contains {
+        $0.alphaValue > 0.1 && $0.frame.contains(local)
+      }
+    }
     if !pinned, menu != nil, menuSpring.target == 1 {
       let bridge = petWindow.frame.union(menu!.frame).insetBy(dx: -8, dy: -8)
       if !bridge.contains(point) { hideMenu() }
@@ -193,12 +199,19 @@ final class Companion: NSObject, NSSearchFieldDelegate, NSTableViewDataSource, N
     pet.idleFrame = 0
     pet.needsDisplay = true
     if menu == nil {
-      let panel = FloatingPanel(size: CGSize(width: 278, height: 140), title: "Boopi 快捷菜单")
+      let destination = PanelGeometry.place(
+        size: CGSize(width: 278, height: 140), near: nosePoint, screen: screen)
+      // Include the source in the panel so returning buttons are never clipped at its edge.
+      let travelFrame = destination.union(
+        CGRect(x: nosePoint.x - 24, y: nosePoint.y - 24, width: 48, height: 48))
+      let offset = CGPoint(
+        x: destination.minX - travelFrame.minX, y: destination.minY - travelFrame.minY)
+      let panel = FloatingPanel(size: travelFrame.size, title: "Boopi 快捷菜单")
       let host: NSView
       if #available(macOS 26.0, *) {
         let container = NSGlassEffectContainerView(
           frame: CGRect(origin: .zero, size: panel.frame.size))
-        container.spacing = 16
+        container.spacing = 0
         host = NSView(frame: container.bounds)
         container.contentView = host
         panel.contentView = container
@@ -212,11 +225,12 @@ final class Companion: NSObject, NSSearchFieldDelegate, NSTableViewDataSource, N
       menuViews = []
       menuButtons = []
       for index in 0..<5 {
-        let rect =
+        let destinationRect =
           index < 3
-          ? CGRect(x: CGFloat(index) * 88 + 7, y: 64, width: 80, height: 68)
+          ? CGRect(x: CGFloat(index) * 88 + 11, y: 64, width: 80, height: 68)
           : CGRect(x: CGFloat(index - 3) * 130 + 13, y: 8, width: 122, height: 42)
-        let (surface, content) = glass(rect.size, radius: index < 3 ? 23 : 18)
+        let rect = destinationRect.offsetBy(dx: offset.x, dy: offset.y)
+        let (surface, content) = glass(rect.size, radius: index < 3 ? 23 : 18, clear: true)
         let button = ActionButton(labels[index], symbol: symbols[index]) { [weak self] in
           self?.action(["recent", "collection", "search", "slot0", "slot1"][index])
         }
@@ -231,12 +245,12 @@ final class Companion: NSObject, NSSearchFieldDelegate, NSTableViewDataSource, N
         menuViews.append(surface)
         menuButtons.append(button)
       }
-      panel.setFrame(
-        PanelGeometry.place(size: panel.frame.size, near: nosePoint, screen: screen), display: true)
+      panel.setFrame(travelFrame, display: true)
       menuAnchor = CGPoint(x: nosePoint.x - panel.frame.minX, y: nosePoint.y - panel.frame.minY)
       menu = panel
-      menuSpring = SpringValue()
+      menuSpring = SpringValue(value: 0, velocity: 0, target: 1)
       petWindow.addChildWindow(panel, ordered: .above)
+      renderMenu()
       panel.orderFrontRegardless()
     }
     menuSpring.target = 1
@@ -269,14 +283,17 @@ final class Companion: NSObject, NSSearchFieldDelegate, NSTableViewDataSource, N
     }
   }
   func renderMenu() {
-    let p = menuSpring.value
+    let p = min(1, max(0, menuSpring.value))
     for (view, rect) in zip(menuViews, menuFrames) {
       let size = CGSize(width: rect.width * (0.2 + 0.8 * p), height: rect.height * (0.2 + 0.8 * p))
       view.frame = CGRect(
         x: menuAnchor.x + (rect.midX - menuAnchor.x) * p - size.width / 2,
         y: menuAnchor.y + (rect.midY - menuAnchor.y) * p - size.height / 2, width: size.width,
         height: size.height)
-      view.alphaValue = p
+      // Scale the complete button, including its label, about the same source.
+      // Merely resizing frame leaves fixed-size subviews gathered off-centre.
+      view.bounds = CGRect(origin: .zero, size: rect.size)
+      view.alphaValue = p * p
     }
     if p == 0 && menuSpring.target == 0 {
       if let menu {
@@ -362,7 +379,7 @@ final class Companion: NSObject, NSSearchFieldDelegate, NSTableViewDataSource, N
     shelf?.orderOut(nil)
     shelf = nil
     pet.idleFrame = 0
-    let panel = FloatingPanel(size: CGSize(width: 160, height: 74), title: "Boopi 文件取回")
+    let panel = FloatingPanel(size: CGSize(width: 124, height: 60), title: "Boopi 文件取回")
     let (surface, content) = glass(panel.frame.size, radius: 18)
     let drag = FileDragView(item: item, icon: icon(item), owner: self)
     content.addSubview(drag)
@@ -376,8 +393,8 @@ final class Companion: NSObject, NSSearchFieldDelegate, NSTableViewDataSource, N
   func positionRetrieval() {
     guard let panel = retrieval else { return }
     let wanted = CGRect(
-      x: min(max(foot.x - 80, screen.minX + 4), screen.maxX - 164),
-      y: min(max(nosePoint.y - 92, screen.minY + 4), screen.maxY - 78), width: 160, height: 74)
+      x: min(max(foot.x - 62, screen.minX + 4), screen.maxX - 128),
+      y: min(max(nosePoint.y - 76, screen.minY + 4), screen.maxY - 64), width: 124, height: 60)
     panel.setFrame(wanted, display: true)
   }
   func collect(_ board: NSPasteboard) {
@@ -470,10 +487,15 @@ final class Companion: NSObject, NSSearchFieldDelegate, NSTableViewDataSource, N
     content.addSubview(label)
     panel.contentView = surface
     panel.ignoresMouseEvents = true
+    let right = foot.x + 96 * scale + 12
+    let sideX =
+      right + panel.frame.width <= screen.maxX - 8
+      ? right : foot.x - 96 * scale - 12 - panel.frame.width
     panel.setFrame(
-      PanelGeometry.place(
-        size: panel.frame.size, near: CGPoint(x: foot.x, y: foot.y + 220 * scale), screen: screen),
-      display: true)
+      CGRect(
+        x: max(screen.minX + 8, sideX),
+        y: min(max(foot.y + 85 * scale, screen.minY + 8), screen.maxY - panel.frame.height - 8),
+        width: panel.frame.width, height: panel.frame.height), display: true)
     panel.orderFrontRegardless()
     toast = panel
     if !sticky {

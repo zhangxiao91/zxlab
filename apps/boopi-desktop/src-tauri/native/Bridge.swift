@@ -62,6 +62,8 @@ final class FloatingPanel: NSPanel {
 }
 final class ActionButton: NSButton {
   var invoke: (() -> Void)?
+  private let glyph = NSImageView()
+  private let caption = NSTextField(labelWithString: "")
   init(_ title: String, symbol: String, action: @escaping () -> Void) {
     super.init(frame: .zero)
     self.title = title
@@ -74,6 +76,64 @@ final class ActionButton: NSButton {
     target = self
     self.action = #selector(run)
     setAccessibilityLabel(title)
+    glyph.imageScaling = .scaleProportionallyDown
+    caption.alignment = .center
+    caption.lineBreakMode = .byTruncatingTail
+    glyph.setAccessibilityElement(false)
+    caption.setAccessibilityElement(false)
+    addSubview(glyph)
+    addSubview(caption)
+    needsLayout = true
+  }
+  override func layout() {
+    super.layout()
+    glyph.image = image
+    glyph.contentTintColor = .labelColor
+    caption.stringValue = title
+    caption.font = font
+    caption.textColor = .labelColor
+    let horizontal = imagePosition == .imageLeading
+    let iconSize: CGFloat = title.isEmpty ? 16 : (horizontal ? 16 : 22)
+    let textHeight: CGFloat = 18
+    let gap: CGFloat = horizontal ? 6 : 5
+    func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect {
+      CGRect(x: x, y: isFlipped ? bounds.height - y - h : y, width: w, height: h)
+    }
+    if title.isEmpty {
+      glyph.frame = rect(
+        (bounds.width - iconSize) / 2, (bounds.height - iconSize) / 2, iconSize, iconSize)
+      caption.isHidden = true
+    } else if horizontal {
+      let textWidth = min(
+        bounds.width - iconSize - gap - 12,
+        ceil(
+          (title as NSString).size(withAttributes: [.font: font ?? NSFont.systemFont(ofSize: 12)])
+            .width) + 2)
+      let left = (bounds.width - iconSize - gap - textWidth) / 2
+      glyph.frame = rect(left, (bounds.height - iconSize) / 2, iconSize, iconSize)
+      caption.frame = rect(
+        left + iconSize + gap, (bounds.height - textHeight) / 2, textWidth, textHeight)
+      caption.isHidden = false
+    } else {
+      let bottom = (bounds.height - iconSize - gap - textHeight) / 2
+      glyph.frame = rect(
+        (bounds.width - iconSize) / 2, bottom + textHeight + gap, iconSize, iconSize)
+      caption.frame = rect(4, bottom, bounds.width - 8, textHeight)
+      caption.isHidden = false
+    }
+  }
+  override func draw(_ dirtyRect: NSRect) {
+    // The native glass supplies the surface; explicit content layout avoids cell insets.
+    if isHighlighted {
+      NSColor.labelColor.withAlphaComponent(0.08).setFill()
+      NSBezierPath(roundedRect: bounds, xRadius: 12, yRadius: 12).fill()
+    }
+  }
+  override func hitTest(_ point: NSPoint) -> NSView? {
+    guard let superview, !isHidden, bounds.contains(convert(point, from: superview)) else {
+      return nil
+    }
+    return self
   }
   required init?(coder: NSCoder) { fatalError() }
   @objc func run() { invoke?() }
@@ -84,13 +144,13 @@ final class ActionButton: NSButton {
     highlight(false)
   }
 }
-func glass(_ size: CGSize, radius: CGFloat = 22) -> (NSView, NSView) {
+func glass(_ size: CGSize, radius: CGFloat = 22, clear: Bool = false) -> (NSView, NSView) {
   let content = NSView(frame: CGRect(origin: .zero, size: size))
   if #available(macOS 26.0, *), !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency,
     !NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
   {
     let effect = NSGlassEffectView(frame: content.frame)
-    effect.style = .regular
+    effect.style = clear ? .clear : .regular
     effect.cornerRadius = radius
     effect.contentView = content
     return (effect, content)

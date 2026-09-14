@@ -37,6 +37,12 @@ import AppKit
     check(spring.value == 0, "reverse settles back at origin")
     let old = try JSONDecoder().decode(InteractionSettings.self, from: Data("{}".utf8))
     check(old.actions.count == 2 && old.hotkeys.count == 5, "old settings get defaults")
+    check(!old.showBodySeams, "legacy settings hide raster seams by default")
+    var seamSettings = old
+    seamSettings.showBodySeams = true
+    let restored = try JSONDecoder().decode(
+      InteractionSettings.self, from: JSONEncoder().encode(seamSettings))
+    check(restored.showBodySeams, "body seam preference survives restart")
     let equivalent = try HotKeySpec("ctrl+alt+cmd+b") == HotKeySpec("cmd+ctrl+alt+b")
     check(equivalent, "equivalent hotkeys normalize")
     do {

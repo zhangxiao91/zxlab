@@ -28,6 +28,11 @@ changing them and reports conflicts. Within Boopi: Command–F searches, Command
 copies the selected collection item, arrow keys navigate the table, Escape closes.
 The application menu also exposes collection, search, retrieval and settings.
 
+The native settings window also includes **显示身体分段线** (off by default).
+With it off, the resting character is drawn in one pass and extended body slices
+overlap to avoid raster seams. Menu buttons use clear native glass and scale their
+labels together with the surface on a reversible path back into the nose.
+
 ## Local data and limits
 
 Existing item IDs and directories remain compatible. Storage is in

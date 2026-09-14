@@ -71,3 +71,26 @@ check, so that check remains open.
 The local app is not notarized for distribution. Build/test success is separate
 from the remaining native acceptance above. Files are limited to 256 MB and text
 to 2 MB; folders/symlinks are rejected. Clipboard image decode is capped at 40 MP.
+
+## User acceptance and visual follow-up — 2026-09-14
+
+The user reported that checklist items 1–6 passed on the preceding build:
+inactive hover/click/belly retrieval, menu interactions, text/URL/PNG/JPEG/file
+intake, quick retrieval, native drag-out (including cancellation and retained
+collection), and gesture separation/foot stability. These are user-reported
+native acceptance results, not automated observations. The reported body seams
+and off-centre menu dismissal remain exceptions addressed by this follow-up.
+Items 7–10 (full shortcuts/settings, custom actions, display edges and failures)
+remain open for the user's checklist; automated boundary checks above still apply.
+
+Follow-up changes: body-seam visibility setting defaults off; single-pass resting
+character rendering and overlapped extended slices; clear glass for menu buttons;
+menu travel bounds contain the nose; complete button contents scale about that
+same anchor and fade before converging. New visual feel remains for user review.
+Native checks now include seam-setting migration and persistence (38 checks).
+
+Additional follow-up: icon/title layout is explicitly centered inside each button
+(vertical primary buttons; centered icon/text groups in auxiliary buttons).
+File preview reduced from 160×74 to 124×60 logical points, with a 32-point icon.
+Copy/status toast now chooses the character's left or right side, away from its
+head. These latest visual adjustments still require user review.

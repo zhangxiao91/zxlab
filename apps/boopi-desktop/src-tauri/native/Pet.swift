@@ -143,9 +143,19 @@ final class PetView: NSView {
         operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
     }
     let e = extensionSpring.value
-    slice(0, 125, 112 - e, 125)
-    slice(125, 53, 237 - e, 53 + e)
-    slice(178, 30, 290, 30)
+    if owner?.settings.showBodySeams == true {
+      slice(0, 125, 112 - e, 125)
+      slice(125, 53, 237 - e, 53 + e)
+      slice(178, 30, 290, 30)
+    } else if abs(e) < 0.001 {
+      // A single raster draw has no fractional-pixel seams at rest.
+      slice(0, 208, 112, 208)
+    } else {
+      // Overlap at anatomical boundaries to cover antialiased sampling edges.
+      slice(124, 55, 236 - e, 55 + e)
+      slice(0, 125, 112 - e, 125)
+      slice(178, 30, 290, 30)
+    }
     let n = noseSpring.value
     if n > 1.001 {
       let rect = CGRect(x: 96 - 45 * n, y: 112 + 91 - e - 38 * n, width: 90 * n, height: 76 * n)
@@ -209,7 +219,7 @@ final class FileDragView: NSView, NSDraggingSource {
     self.item = item
     self.icon = icon
     self.owner = owner
-    super.init(frame: CGRect(x: 0, y: 0, width: 160, height: 74))
+    super.init(frame: CGRect(x: 0, y: 0, width: 124, height: 60))
     setAccessibilityElement(true)
     setAccessibilityRole(.button)
     setAccessibilityLabel("拖出文件：\(item.name)")
@@ -218,15 +228,15 @@ final class FileDragView: NSView, NSDraggingSource {
   override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
   override func draw(_ dirtyRect: NSRect) {
     icon.draw(
-      in: CGRect(x: 59, y: 27, width: 42, height: 42), from: .zero, operation: .sourceOver,
+      in: CGRect(x: 46, y: 24, width: 32, height: 32), from: .zero, operation: .sourceOver,
       fraction: 1)
     let paragraph = NSMutableParagraphStyle()
     paragraph.alignment = .center
     paragraph.lineBreakMode = .byTruncatingMiddle
     (item.name as NSString).draw(
-      in: CGRect(x: 8, y: 6, width: 144, height: 18),
+      in: CGRect(x: 8, y: 5, width: 108, height: 16),
       withAttributes: [
-        .font: NSFont.systemFont(ofSize: 11, weight: .medium), .foregroundColor: NSColor.labelColor,
+        .font: NSFont.systemFont(ofSize: 10, weight: .medium), .foregroundColor: NSColor.labelColor,
         .paragraphStyle: paragraph,
       ])
   }
@@ -239,7 +249,7 @@ final class FileDragView: NSView, NSDraggingSource {
     else { return }
     self.down = nil
     let drag = NSDraggingItem(pasteboardWriter: URL(fileURLWithPath: item.path) as NSURL)
-    drag.setDraggingFrame(CGRect(x: 59, y: 27, width: 42, height: 42), contents: icon)
+    drag.setDraggingFrame(CGRect(x: 46, y: 24, width: 32, height: 32), contents: icon)
     let session = beginDraggingSession(with: [drag], event: event, source: self)
     session.animatesToStartingPositionsOnCancelOrFail = true
   }

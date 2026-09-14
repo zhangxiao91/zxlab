@@ -100,6 +100,7 @@ final class SettingsController: NSObject {
   var keys: [NSTextField] = []
   var errorLabel: NSTextField!
   var shortcuts: [String] = []
+  let bodySeams = NSButton(checkboxWithTitle: "显示身体分段线", target: nil, action: nil)
   init(owner: Companion) {
     self.owner = owner
     window = NSWindow(
@@ -158,10 +159,12 @@ final class SettingsController: NSObject {
       view.addSubview(field)
       keys.append(field)
     }
+    bodySeams.frame = CGRect(x: 24, y: 76, width: 240, height: 22)
+    view.addSubview(bodySeams)
     errorLabel = NSTextField(wrappingLabelWithString: "")
     errorLabel.textColor = .systemRed
     errorLabel.font = .systemFont(ofSize: 11)
-    errorLabel.frame = CGRect(x: 24, y: 48, width: 420, height: 48)
+    errorLabel.frame = CGRect(x: 24, y: 42, width: 420, height: 30)
     view.addSubview(errorLabel)
     let save = NSButton(title: "保存", target: self, action: #selector(save))
     save.bezelStyle = .rounded
@@ -183,6 +186,7 @@ final class SettingsController: NSObject {
       configureTarget(i)
     }
     for i in 0..<5 { keys[i].stringValue = settings.hotkeys[i] }
+    bodySeams.state = settings.showBodySeams ? .on : .off
     errorLabel.stringValue = ""
   }
   func show() {
@@ -303,11 +307,13 @@ final class SettingsController: NSObject {
       errorLabel.stringValue = error
       return
     }
+    settings.showBodySeams = bodySeams.state == .on
     settings.actions = actions
     settings.hotkeys = hotkeys
     do {
       try owner.persistSettings(settings)
       owner.collapse()
+      owner.pet.needsDisplay = true
       window.orderOut(nil)
       owner.showToast("自选按钮和快捷键已保存。")
     } catch {
