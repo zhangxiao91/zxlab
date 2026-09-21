@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Boopi · 兜风去 | Lab | zxlab</title><meta name="description" content="跟着 Boopi 骑车兜风：同步踩踏、转动车轮和轻轻起伏的身体。可以暂停、调速，也可以按一下车铃。"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#302b25;background:#f8f5ee}*{box-sizing:border-box}body{margin:0;min-height:100svh;display:flex;flex-direction:column}header{padding:30px 40px;display:flex;justify-content:space-between;align-items:center}.back{font-size:12px;text-decoration:none;color:#6e7664}.back:focus-visible{outline:2px solid #718e75;outline-offset:5px}.logo{font-size:26px;font-weight:950;letter-spacing:-1.5px}.label{font-size:11px;letter-spacing:3px;color:#8c897c}main{flex:1;display:grid;place-items:center;overflow:hidden}svg{width:min(100%,1050px);max-height:calc(100svh - 170px);min-height:300px;display:block;overflow:visible}footer{padding:10px 20px 30px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}button{border:1px solid #d8d9ce;border-radius:99px;background:#fffdf7;padding:10px 18px;font:inherit;font-size:12px;color:#4e574c;cursor:pointer;transition:background 150ms ease}button:focus-visible,input:focus-visible{outline:2px solid #718e75;outline-offset:5px}label{display:flex;align-items:center;gap:10px;font-size:12px;color:#7e8275}input{accent-color:#7c977d;width:92px}.note{font-size:11px;color:#8e9185;margin-left:12px}@media(hover:hover) and (pointer:fine){button:hover{background:#e6eddf}}@media(max-width:600px){header{padding:24px}.label{letter-spacing:1.5px}svg{min-height:0;max-height:none;width:120%;margin-left:-10%}.note{width:100%;text-align:center;margin:0}footer{padding-bottom:25px}}@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head><body>
+<header><a class="back" href="/lab/" aria-label="返回 zxlab Lab">← Lab</a><span class="logo">BOOPI</span><span class="label">一阵风，一小段路。</span></header>
+<main><svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" role="img" aria-labelledby="title desc"><title id="title">Boopi 骑自行车兜风</title><desc id="desc">圆滚滚、黑头发、桃粉色大鼻子的 Boopi 踩着一辆绿色小自行车。双脚与踏板同步转动，车轮和路面随骑行速度变化。</desc>
+<defs>
+<radialGradient id="skin" cx=".38" cy=".3" r=".8"><stop stop-color="#ffdfc6"/><stop offset=".72" stop-color="#ffd8c2"/><stop offset="1" stop-color="#f4b9a5"/></radialGradient>
+<linearGradient id="nose" x2=".9" y2="1"><stop stop-color="#f7beaa"/><stop offset="1" stop-color="#e5978c"/></linearGradient>
+<linearGradient id="hair" x2=".4" y2="1"><stop stop-color="#292827"/><stop offset="1" stop-color="#111111"/></linearGradient>
+<linearGradient id="hole" x2="0" y2="1"><stop stop-color="#2b1c17"/><stop offset="1" stop-color="#130c09"/></linearGradient>
+<radialGradient id="blush"><stop stop-color="#edaa98" stop-opacity=".45"/><stop offset="1" stop-color="#edaa98" stop-opacity="0"/></radialGradient>
+<clipPath id="landClip"><rect x="130" y="530" width="740" height="120" rx="50"/></clipPath>
+<g id="plant" fill="none" stroke="#a7b49b" stroke-width="2.5" stroke-linecap="round"><path d="M0 0q0-12-7-19M0 0q1-17 10-25M0 0q9-10 16-10"/></g>
+<g id="foot" fill="url(#skin)" stroke="#674739" stroke-width="1.8"><path d="M-11-12Q-18-6-15 0Q-5 8 23 4Q33 2 29-5Q24-12 9-13Z"/><path d="M15-8q5 3 4 8m3-7q5 3 3 6" fill="none" stroke="#ba8771" stroke-width="1.4"/></g>
+</defs>
+<circle cx="514" cy="352" r="239" fill="#eeeede"/>
+<g fill="none" stroke="#d9ddcf" stroke-width="2" stroke-linecap="round"><path d="M169 449h96m-64 13h31M781 310h40m-21 10h36"/></g>
+<g id="clouds" fill="#fffdf7" opacity=".8"><path d="M196 222q-9-20 11-26 2-26 29-24 19-1 25 20 23-2 23 20 1 10-17 10Z"/><path d="M724 197q-7-13 8-17 0-18 20-18 18-1 22 16 20 0 18 19Z"/></g>
+<ellipse id="shadow" cx="519" cy="651" rx="221" ry="10" fill="#5a6755" opacity=".12"/>
+<g clip-path="url(#landClip)"><g id="road" stroke="#cdd1bf" stroke-width="2" stroke-linecap="round"><path d="M-800 650H1900"/><g id="roadMarks"></g></g></g>
+<g id="bicycle" stroke-linecap="round" stroke-linejoin="round">
+<g id="rearWheel" transform="translate(335 536)"></g><g id="frontWheel" transform="translate(711 536)"></g>
+<!-- The far leg and pedal remain behind the bicycle and belly. -->
+<g id="farLeg" fill="#efb49c" stroke="#694939" stroke-width="2"><g id="farThigh"><path d="M0 0H60" fill="none" stroke="#694939" stroke-width="28"/><path d="M0 0H60" fill="none" stroke="#efb49c" stroke-width="25"/></g><g id="farShin"><path d="M0 0H60" fill="none" stroke="#694939" stroke-width="22"/><path d="M0 0H60" fill="none" stroke="#efb49c" stroke-width="19"/></g><circle id="farKnee" r="10" fill="#efb49c" stroke="none"/><g id="farFoot"><use href="#foot"/><path d="M-16 9h43" stroke="#43483c" stroke-width="6"/></g></g>
+<path d="M479 422l46 92M335 536l127-99 63 77-190 22 133-102 208-7-151 87M669 401l42 135" fill="none" stroke="#384e43" stroke-width="12"/>
+<path d="M479 422l46 92M335 536l127-99 63 77-190 22 133-102 208-7-151 87M669 401l42 135" fill="none" stroke="#86a78e" stroke-width="7"/>
+<path d="M440 423q30-10 63-1l-1 10q-38 6-62-2Z" fill="#574538" stroke="#332d25" stroke-width="2"/>
+<path d="M669 402l-17-46q-4-12 10-17l25-8" fill="none" stroke="#687562" stroke-width="7"/>
+<path d="M671 336l23-7" stroke="#43392d" stroke-width="10"/>
+<path d="M688 337q53 39 19 84" fill="none" stroke="#6b7565" stroke-width="2"/>
+<path d="M335 527l182-32a20 20 0 0 1 8 39l-190 12q-17-6 0-19Z" fill="none" stroke="#69725e" stroke-width="2"/>
+<circle cx="525" cy="514" r="23" fill="#e5e4cc" stroke="#64735d" stroke-width="3"/><circle cx="525" cy="514" r="15" fill="none" stroke="#a7b095" stroke-width="2"/>
+<g id="crank"><path d="M-33 0H33" stroke="#5b6554" stroke-width="7"/><circle r="5" fill="#3a4539"/></g>
+<!-- Entirely new, squat right three-quarter character drawing. -->
+<g id="nearLeg" fill="url(#skin)" stroke="#694939" stroke-width="2"><g id="nearThigh"><path d="M0 0H60" fill="none" stroke="#694939" stroke-width="28"/><path d="M0 0H60" fill="none" stroke="#ffd8c2" stroke-width="25"/></g><g id="nearShin"><path d="M0 0H60" fill="none" stroke="#694939" stroke-width="22"/><path d="M0 0H60" fill="none" stroke="#ffd8c2" stroke-width="19"/></g><circle id="nearKnee" r="10" fill="url(#skin)" stroke="none"/><g id="nearFoot"><use href="#foot"/><path d="M-16 9h43" stroke="#414a3b" stroke-width="6"/><path d="M-8 8h25" stroke="#a3ab91" stroke-width="1.2"/></g></g>
+<g id="rider">
+<path d="M626 335q19 9 31-1l14-9q10-7 11 1l8-3q9 2 2 10 9-2 7 5-10 17-29 16l-35 7Z" fill="#f1b79e" stroke="#684636" stroke-width="2"/>
+<path d="M392 337C390 278 402 222 440 185C477 148 532 142 575 163C625 184 649 224 657 278C665 314 675 353 657 388C637 426 583 444 522 441C464 438 411 426 394 391C386 375 388 355 392 337Z" fill="url(#skin)" stroke="#342a23" stroke-width="2.6"/>
+<path d="M397 380Q418 424 524 428Q614 438 651 394Q622 441 532 441Q423 442 397 380Z" fill="#eba48b" opacity=".24"/>
+<path d="M395 281C397 225 426 179 466 163Q512 138 553 153l14-4-3 6q47 7 75 44l-14-4 18 21-13-5 17 28-16-8 9 18-28-18-1 8-23-22-2 11-21-19-4-14Q521 191 492 200Q486 228 456 247l4-12-22 23 0-11-23 24 2-14-17 21Z" fill="url(#hair)" stroke="#20201c" stroke-width="2"/>
+<path d="M421 215Q467 157 537 165" fill="none" stroke="#4b4941" stroke-width="2" opacity=".2"/>
+<path d="M551 225q14-10 32-3l3 6q-19-5-35 2Zm55 1q15 0 25 9l2 6q-15-8-27-8Z" fill="#292620"/>
+<g id="eyes" stroke="#30231b" stroke-width="3" fill="none"><path d="M566 245q6-2 12 0M618 250q6 0 10 3"/></g>
+<ellipse cx="545" cy="333" rx="30" ry="22" fill="url(#blush)"/>
+<path d="M599 266C577 258 562 272 557 294C550 319 555 339 568 347Q580 354 597 349Q619 358 637 342C653 327 655 299 645 281Q632 262 611 265Z" fill="url(#nose)" stroke="#a86d59" stroke-width="2"/>
+<path d="M584 271q-23 7-22 44q0 19 9 27" fill="none" stroke="#ffdbc2" stroke-width="3.5" opacity=".7"/>
+<ellipse cx="581" cy="308" rx="13" ry="32" fill="#bc8067" transform="rotate(5 581 308)"/><ellipse cx="583" cy="309" rx="10.6" ry="28.5" fill="url(#hole)" transform="rotate(5 583 309)"/>
+<ellipse cx="625" cy="309" rx="16" ry="33" fill="#ba7b64" transform="rotate(-4 625 309)"/><ellipse cx="624" cy="310" rx="12.4" ry="29" fill="url(#hole)" transform="rotate(-4 624 310)"/>
+<path d="M580 350q10 2 16-2 9-3 16 3" fill="none" stroke="#835142" stroke-width="1.5"/><path d="M590 352q9-4 18 1-8 5-18-1" fill="#e5978c"/>
+</g>
+<g id="arm" fill="url(#skin)" stroke="#634433" stroke-width="2"><path d="M565 356q-5 26 14 35 24 13 49-13l37-30q10-10 16-8 5 3-1 10 11-8 15-3 3 4-5 10 12-4 11 2-4 13-26 15-29 34-55 43-42 11-59-17"/><path d="M679 353l5 6m-12-1 5 6" fill="none" stroke="#b87f69" stroke-width="1.4"/></g>
+</g>
+<g id="bellText" opacity="0" fill="#85967b" font-size="17" font-family="sans-serif"><text x="722" y="291">叮铃 ♪</text></g>
+</svg></main>
+<footer><button id="play" type="button" aria-pressed="true">暂停骑行</button><label>慢悠悠 <input id="speed" aria-label="骑行速度" type="range" min="0.5" max="1.8" step="0.1" value="1"> 迎着风</label><button id="bell" type="button">叮铃一下 ↗</button><span class="note">跟着 Boopi，出去兜个风。</span></footer>
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+function element(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e}
+for(const id of ['rearWheel','frontWheel']){const root=$(id);element('circle',{r:106,fill:'#f8f5ee',stroke:'#30362d','stroke-width':11},root);element('circle',{r:97,fill:'none',stroke:'#abb8a3','stroke-width':2},root);const spin=element('g',{id:id+'Spin',stroke:'#a5b49f','stroke-width':1.6},root);for(let i=0;i<16;i++){let a=i*Math.PI/8;element('path',{d:`M0 0L${96*Math.cos(a)} ${96*Math.sin(a)}`},spin)}element('path',{d:'M36 -86l10 5',stroke:'#e3c789','stroke-width':5,'stroke-linecap':'round'},spin);element('circle',{r:7,fill:'#ece7cd',stroke:'#5a6855','stroke-width':2},root)}
+for(let i=0;i<12;i++){const x=i*160-200;element('path',{d:`M${x} 662h${i%2?23:40}M${x+60} 644h13`,stroke:'#cdd1bf','stroke-width':2},$('roadMarks'));element('use',{href:'#plant',transform:`translate(${x+83} 639) scale(.65)`},$('roadMarks'))}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');let running=!reduced.matches,phase=.7,time=0,last=0,velocity=1,bellAge=99;
+function updateButton(){$('play').textContent=running?'暂停骑行':'继续骑行';$('play').setAttribute('aria-pressed',String(running))}updateButton();
+$('play').onclick=()=>{running=!running;updateButton()};$('speed').oninput=e=>velocity=+e.target.value;reduced.addEventListener('change',e=>{running=!e.matches;updateButton()});
+function segment(id,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];$(id).setAttribute('transform',`translate(${a}) rotate(${Math.atan2(dy,dx)*180/Math.PI}) scale(${Math.hypot(dx,dy)/60} 1)`)}
+function leg(prefix,hip,foot){const dx=foot[0]-hip[0],dy=foot[1]-hip[1],d=Math.hypot(dx,dy),a=59,b=65,q=(a*a-b*b+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-q*q));const knee=[hip[0]+q*dx/d+h*dy/d,hip[1]+q*dy/d-h*dx/d];segment(prefix+'Thigh',hip,knee);segment(prefix+'Shin',knee,foot);$(prefix+'Knee').setAttribute('transform',`translate(${knee})`);$(prefix+'Foot').setAttribute('transform',`translate(${foot})`)}
+function draw(){const bob=2*Math.sin(phase*2);const px=33*Math.cos(phase),py=33*Math.sin(phase);$('crank').setAttribute('transform',`translate(525 514) rotate(${phase*180/Math.PI})`);leg('far',[505,423+bob],[525-px,505-py]);leg('near',[536,423+bob],[525+px,505+py]);$('rider').setAttribute('transform',`translate(0 ${bob})`);$('arm').setAttribute('transform',`rotate(${bob*.12} 682 355)`);for(const id of ['rearWheelSpin','frontWheelSpin'])$(id).setAttribute('transform',`rotate(${phase*180/Math.PI*1.55})`);$('roadMarks').setAttribute('transform',`translate(${-((phase*106*1.55)%160)} 0)`);$('clouds').setAttribute('transform',`translate(${-12*Math.sin(time*.13)} 0)`);$('shadow').setAttribute('transform',`translate(519 651) scale(${1+bob*.002} 1) translate(-519 -651)`);$('bellText').setAttribute('opacity',Math.max(0,1-bellAge/1.2));$('bellText').setAttribute('transform',`translate(0 ${-Math.min(bellAge,1.2)*16})`)}
+let audio;function ring(){bellAge=0;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();for(const [offset,freq] of [[0,1568],[.13,2093]]){const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+offset;osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.12,t+.008);gain.gain.exponentialRampToValueAtTime(.001,t+.65);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.7)}}catch{}}
+$('bell').onclick=ring;function frame(now){const dt=last?Math.min((now-last)/1000,.05):0;last=now;if(!document.hidden){if(running){phase+=dt*2*Math.PI/1.65*velocity;time+=dt}bellAge+=dt;draw()}requestAnimationFrame(frame)}draw();requestAnimationFrame(frame);
+</script></body></html>

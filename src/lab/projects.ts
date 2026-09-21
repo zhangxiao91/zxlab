@@ -2,6 +2,22 @@ import type { LabProject } from "./types";
 
 export const labProjects: LabProject[] = [
   {
+    slug: "boopi-cycling",
+    title: "Boopi · 兜风去",
+    description:
+      "骑上小小的自行车，跟着 Boopi 出去兜风。双脚同步踩踏，车轮随速度转动，还可以按一下车铃。",
+    status: "available",
+    category: "Character Animation",
+    cardLabels: ["Character Animation", "Interactive"],
+    tags: ["Boopi", "SVG", "Animation"],
+    featured: false,
+    thumbnail: "/assets/lab/boopi-cycling-preview.svg",
+    thumbnailAlt: "圆滚滚的 Boopi 骑着绿色自行车，身后是浅绿色圆形背景",
+    href: "/lab/boopi-cycling/",
+    customPage: true,
+    deviceSupport: ["desktop", "touch", "keyboard", "pointer"],
+  },
+  {
     slug: "trading",
     title: "交易工作台",
     description:
