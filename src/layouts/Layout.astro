@@ -9,15 +9,17 @@ interface Props {
   description?: string;
   lang?: string;
   welcomeGate?: boolean;
+  publicPath?: string;
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const {
   title = "zxlab",
   description = "A personal lab for projects, notes, and experiments.",
   lang = "en",
   welcomeGate = false,
+  publicPath = Astro.url.pathname,
 } = Astro.props;
+const canonicalURL = new URL(publicPath, Astro.site);
 ---
 
 <!doctype html>
@@ -88,9 +90,9 @@ const {
   </head>
   <body>
     <div class="site-shell">
-      <SiteHeader />
+      <SiteHeader pathname={publicPath} />
       <slot />
-      <SiteFooter />
+      <slot name="footer"><SiteFooter /></slot>
     </div>
     <slot name="overlay" />
   </body>

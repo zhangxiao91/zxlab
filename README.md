@@ -181,6 +181,22 @@ generation run. Generated previews stay in the ignored `.note-cover-cache/`
 directory for review. The matching publish command accepts reviewed previews
 only when passed `--accept-covers`; the Obsidian vault remains read-only.
 
+## zxai.trade previews
+
+From a clean checkout with the Node version in `.node-version`, run:
+
+```bash
+git submodule update --init --recursive
+npm ci
+npm run build:zxai-trade
+```
+
+The complete Pages artifact is in `.output/zxai-trade/`. Keep `site/`, `functions/`, and `lib/` together. The committed Turnstile site key identifies the public Yuzi widget. Private runtime credentials stay in Cloudflare.
+
+Pull requests to `beta` build and archive the candidate in GitHub Actions. For a branch in this repository, a separate job publishes only the built files to `zxai-built-pr-<number>`. The `zxai-pr-preview` Pages project's Git integration serves that branch with `site` as its output directory. The Actions run summary contains the URL once the deployed commit and public APIs have been checked. Fork PRs receive the build artifact only.
+
+The preview reads public data from `zxai.trade`. Private trading sign-in and the production Turnstile challenge remain scoped to the production hostname. Production releases continue to use the existing `zxai-trade` Pages project.
+
 ## Design
 
 The interface is intentionally restrained, editorial, and content-driven.

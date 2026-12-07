@@ -1,0 +1,99 @@
+---
+import Layout from "../../../src/layouts/Layout.astro";
+import { YuragiStaticTitle } from "../../../src/components/yuragi/YuragiStaticTitle";
+import "../../../src/styles/briefing.css";
+
+const categories = [
+  { value: "all", label: "全部" },
+  { value: "ai-engineering", label: "AI" },
+  { value: "zxlab", label: "zxlab" },
+  { value: "markets", label: "Markets" },
+];
+---
+
+<Layout
+  publicPath="/briefing/"
+  title="ZX Signal | zxlab"
+  description="每天真正值得我关注的变化，一份可回应、可积累的个人日报。"
+  lang="zh-CN"
+>
+  <main class="signal-page">
+    <section class="signal-hero" aria-labelledby="signal-title">
+      <div class="signal-hero__copy">
+        <p class="signal-kicker"><span aria-hidden="true"></span> ZX Signal</p>
+        <div class="section-yuragi-title section-yuragi-title--signal" aria-hidden="true">
+          <YuragiStaticTitle
+            client:load
+            text="SIGNAL"
+            size={120}
+            maxWidth={720}
+            hover="outline"
+            motionPreset="section-reveal"
+            className="section-yuragi-title__text"
+          />
+        </div>
+        <h1 id="signal-title">每天真正值得我关注的变化</h1>
+        <p class="signal-deck" id="issue-title" role="status">正在读取最新一期…</p>
+        <div class="signal-hero__actions" hidden>
+          <a href="#lead-story">阅读主报道 <span aria-hidden="true">↓</span></a>
+          <a href="#briefs-start">浏览今日短讯 <span aria-hidden="true">↘</span></a>
+        </div>
+      </div>
+    </section>
+
+    <div id="reading" hidden>
+      <section class="signal-editorial-band" aria-label="编辑摘要">
+        <div class="signal-editorial">
+          <div class="signal-editorial__visual" aria-hidden="true">
+            <div class="signal-orbit signal-orbit--outer"></div>
+            <div class="signal-orbit signal-orbit--inner"></div>
+            <span></span>
+          </div>
+          <p class="signal-editorial__label">本期编辑摘要</p>
+          <p class="signal-editorial__summary" id="summary"></p>
+          <dl id="meta"></dl>
+        </div>
+      </section>
+      <section class="signal-filter" aria-labelledby="counts-title">
+        <div class="signal-filter__heading">
+          <p>筛选记录</p>
+          <h2 id="counts-title"></h2>
+        </div>
+        <div class="signal-filter__steps" id="counts"></div>
+      </section>
+      <section class="signal-stream" aria-label="本期重点">
+        <div class="signal-stream__intro">
+          <p>本期重点</p>
+          <h2>更少噪音，<br />更快判断。</h2>
+          <div class="signal-reading-tools">
+            <div class="signal-category-filter" role="group" aria-label="按分类筛选">
+              {categories.map(({ label, value }) => (
+                <button type="button" value={value} aria-pressed={value === "all"}>{label}</button>
+              ))}
+            </div>
+            <p id="visible" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="signal-stream__items" id="stories"></div>
+      </section>
+      <section class="signal-threads" id="threads" hidden>
+        <div class="signal-threads__heading"><p>长期线索</p><h2>持续关注</h2></div>
+        <div class="signal-accordion" id="thread-list"></div>
+      </section>
+    </div>
+    <section class="signal-action">
+      <a href="https://beta.zxlab.pages.dev/briefing/">在原站查看批注与追踪 ↗</a>
+      <noscript><p>启用 JavaScript 以读取最新一期日报。</p></noscript>
+      <button id="retry" type="button" hidden>重新加载日报</button>
+    </section>
+  </main>
+  <footer slot="footer" class="site-footer"><p>Built by <a href="/about">zhangxiao</a>.</p></footer>
+  <script is:inline type="module" src="/briefing/public.js"></script>
+</Layout>
+
+<style is:global>
+  .signal-page .signal-item--brief {
+    position: relative;
+    top: auto;
+  }
+</style>

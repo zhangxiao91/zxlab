@@ -62,7 +62,8 @@
     "verify:strudel": "node --experimental-strip-types scripts/verify-strudel.ts",
     "check:links": "node scripts/check-internal-links.mjs",
     "check:digital-starter": "node --experimental-strip-types scripts/check-digital-starter.mjs",
-    "test:collector": "npm --prefix services/codex-usage-collector test"
+    "test:collector": "npm --prefix services/codex-usage-collector test",
+    "build:zxai-trade": "node --env-file=sites/zxai-trade/public.env --run build:yuzi && astro build --config scripts/zxai-trade.astro.config.mjs && node scripts/build-zxai-trade.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.1",
@@ -88,6 +89,7 @@
     "@types/react-dom": "^19.2.3",
     "@yuragi-labs/compiler": "0.1.0",
     "tsx": "^4.23.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "esbuild": "0.28.1"
   }
 }

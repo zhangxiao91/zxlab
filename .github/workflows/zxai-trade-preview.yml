@@ -1,0 +1,85 @@
+name: ZXAI Trade preview
+on:
+  pull_request:
+    branches: [beta]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+concurrency:
+  group: zxai-trade-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx --test sites/zxai-trade/functions.test.mjs
+      - run: npm run build:zxai-trade
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zxai-trade-${{ github.event.pull_request.head.sha }}
+          path: .output/zxai-trade/
+          if-no-files-found: error
+          retention-days: 7
+
+  preview:
+    needs: build
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: zxai-trade-${{ github.event.pull_request.head.sha }}
+          path: artifact
+      # The Pages Git integration watches only this reserved branch prefix.
+      # This job never checks out or executes application code.
+      - name: Publish the prebuilt files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir publish
+          cp -R artifact/{functions,lib,site} publish/
+          cd publish
+          printf '%s\n' "$SOURCE_SHA" > site/preview-commit.txt
+          git init --quiet
+          git add -- functions lib site
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit --quiet -m "Preview PR $PR_NUMBER at $SOURCE_SHA"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push --force "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/zxai-built-pr-$PR_NUMBER"
+      - name: Check the hosted preview
+        run: |
+          url="https://zxai-built-pr-$PR_NUMBER.zxai-pr-preview.pages.dev"
+          for attempt in $(seq 1 50); do
+            if [ "$(curl -fsS --max-time 8 "$url/preview-commit.txt?commit=$SOURCE_SHA" 2>/dev/null || true)" = "$SOURCE_SHA" ]; then
+              break
+            fi
+            sleep 8
+          done
+          test "$(curl -fsS --max-time 15 "$url/preview-commit.txt?commit=$SOURCE_SHA")" = "$SOURCE_SHA"
+          for page in / /notes/ /lab/boopi-cycling/ /lab/yuzi/ /lab/trading/ /status/; do
+            curl -fsS --retry 2 --max-time 20 "$url$page" -o /dev/null
+          done
+          curl -fsS --retry 2 --max-time 20 "$url/api/briefings/latest" | jq -e '.dataOrigin == "real" and (.items | type == "array")' > /dev/null
+          curl -fsS --retry 2 --max-time 20 "$url/api/public/status" | jq -e '(.stale | type == "boolean") and has("runtime")' > /dev/null
+          code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$url/api/private/market-agent/profile")
+          test "$code" = 404
+          echo "[Open the verified preview]($url/) · commit \`$SOURCE_SHA\`" >> "$GITHUB_STEP_SUMMARY"
