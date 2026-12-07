@@ -26,12 +26,11 @@ export async function readPublicPreview(request: Request, fetcher: typeof fetch 
     const response = await fetcher(target, {
       method: "GET",
       headers: { Accept: "application/json" },
-      credentials: "omit",
-      redirect: "error",
+      redirect: "manual",
     });
     if ((response.status >= 300 && response.status < 400) ||
         !response.headers.get("content-type")?.toLowerCase().includes("application/json")) {
-      return error(502, "Public data unavailable");
+      return error(502, "Public data source returned an unexpected response");
     }
     const headers = new Headers({ "Content-Type": "application/json", "X-Content-Type-Options": "nosniff" });
     headers.set("Cache-Control", response.headers.get("cache-control") ?? "no-store");

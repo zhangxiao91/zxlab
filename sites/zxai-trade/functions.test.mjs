@@ -95,8 +95,8 @@ test("The zero-binding PR project reads public data from a fixed origin with no 
       const request = new Request("https://" + hostname + path, { headers: { Cookie: "pref=1", Authorization: "test" } });
       const reply = await readPublicPreview(request, async (url, init) => {
         assert.equal(url.href, "https://zxai.trade" + path);
-        assert.equal(init.credentials, "omit");
-        assert.equal(init.redirect, "error");
+        assert.equal(init.credentials, undefined);
+        assert.equal(init.redirect, "manual");
         assert.deepEqual(init.headers, { Accept: "application/json" });
         return Response.json({ available: true }, { headers: { "set-cookie": "other=1" } });
       });
