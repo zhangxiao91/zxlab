@@ -37,7 +37,7 @@ function selectPublicMetrics(source) {
 }
 
 export async function onRequest({ request, env }) {
-  const preview = await readPublicPreview(request);
+  const preview = await readPublicPreview(request, env);
   if (preview) return preview;
   if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
   try {

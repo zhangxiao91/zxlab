@@ -88,25 +88,58 @@ test("The fixed private upstream's login redirect returns a new local login prom
   assert.equal((await result.json()).error.code, "ACCESS_REQUIRED");
 });
 
-test("The zero-binding PR project reads public data from a fixed origin with no viewer credentials", async () => {
-  const { readPublicPreview } = await import("./lib/public-preview.ts");
-  for (const hostname of ["zxai-pr-preview.pages.dev", "pr-17.zxai-pr-preview.pages.dev", "bb920f.zxai-pr-preview.pages.dev"]) {
-    for (const path of ["/api/briefings/latest", "/api/public/status", "/api/market/bars/SSE%3A600000?interval=1d"]) {
-      const request = new Request("https://" + hostname + path, { headers: { Cookie: "pref=1", Authorization: "test" } });
-      const reply = await readPublicPreview(request, async (url, init) => {
-        assert.equal(url.href, "https://zxai.trade" + path);
-        assert.equal(init.credentials, undefined);
-        assert.equal(init.redirect, "manual");
-        assert.deepEqual(init.headers, { Accept: "application/json" });
-        return Response.json({ available: true }, { headers: { "set-cookie": "other=1" } });
-      });
-      assert.equal(reply.status, 200);
-      assert.equal(reply.headers.get("set-cookie"), null);
+test("The isolated preview reader serves the three public data types without forwarding viewer credentials", async () => {
+  const { readPublicPreview, readerOrigin } = await import("./lib/public-preview.ts");
+  const { default: reader } = await import("./preview-reader/worker.ts");
+  const routes = [
+    { path: "/api/briefings/latest", binding: "SIGNAL_PUBLIC_SERVICE", expected: "https://signal-api.zx-dx.xyz/api/briefings/latest", data: {date: "2026-11-25", dataOrigin: "real", items: []} },
+    { path: "/api/public/status", binding: "RUNTIME_PUBLIC_SERVICE", expected: "https://runtime-api.zx-dx.xyz/api/v1/public/status", data: {schemaVersion: "1", overall: {stale: true}, modules: [], internal: "hidden"} },
+    { path: "/api/market/bars/SSE%3A600000?interval=1d", binding: "RISK_MARKET", expected: "https://risk-market.internal/api/market/bars/SSE%3A600000?interval=1d", data: {bars: []} },
+  ];
+  for (const host of ["zxai-pr-preview.pages.dev", "pr-17.zxai-pr-preview.pages.dev", "bb920f.zxai-pr-preview.pages.dev"]) {
+    for (const {path, binding, expected, data} of routes) {
+      const source = new URL("https://" + host + path);
+      source.searchParams.set("authorization", "not-forwarded");
+      const request = new Request(source, {headers: {Cookie: "pref=1", Authorization: "not-forwarded"}});
+      const verifyRequest = (upstream, address) => {
+        assert.equal(upstream.url, address);
+        assert.equal(upstream.method, "GET");
+        assert.equal(upstream.redirect, "manual");
+        assert.deepEqual([...upstream.headers], [["accept", "application/json"]]);
+      };
+      const service = {fetch: async upstream => {
+        verifyRequest(upstream, expected);
+        return Response.json(data, {headers: {"set-cookie": "must-not-pass=1"}});
+      }};
+      const zxaiPublicReader = {fetch: async incoming => {
+        verifyRequest(incoming, readerOrigin + path);
+        return reader.fetch(incoming, {[binding]: service});
+      }};
+      const result = await readPublicPreview(request, { ZXAI_PUBLIC_READER: zxaiPublicReader });
+      assert.equal(result.status, 200);
+      assert.equal(result.headers.get("set-cookie"), null);
+      const publicData = await result.json();
+      if (binding === "RUNTIME_PUBLIC_SERVICE") {
+        assert.deepEqual(Object.keys(publicData).sort(), ["generatedAt","memory","runtime","stale","status"]);
+      } else {
+        assert.deepEqual(publicData, data);
+      }
     }
   }
-  const unexpected = async () => assert.fail("Unexpected upstream call");
-  assert.equal(await readPublicPreview(new Request("https://zxai.trade/api/public/status"), unexpected), undefined);
-  assert.equal(await readPublicPreview(new Request("https://other.pages.dev/api/public/status"), unexpected), undefined);
-  assert.equal((await readPublicPreview(new Request("https://zxai-pr-preview.pages.dev/api/private/session"), unexpected)).status, 404);
-  assert.equal((await readPublicPreview(new Request("https://zxai-pr-preview.pages.dev/api/market/status", {method: "POST"}), unexpected)).status, 405);
+});
+
+test("The reader cannot act on private or mutating requests, and does not follow redirects", async () => {
+  const {default: reader} = await import("./preview-reader/worker.ts");
+  const {readPublicPreview, readerOrigin} = await import("./lib/public-preview.ts");
+  const noBindings = {};
+  const req = (path, method = "GET") => new Request(readerOrigin + path, {method});
+  assert.equal((await reader.fetch(req("/api/private/market-agent/profile"), noBindings)).status,404);
+  assert.equal((await reader.fetch(req("/api/market/bars/x%2Fprivate"), noBindings)).status,404);
+  assert.equal((await reader.fetch(req("/api/briefings/latest","POST"), noBindings)).status,405);
+  assert.equal((await reader.fetch(new Request("https://other.test/api/public/status"), noBindings)).status,404);
+  assert.equal((await reader.fetch(req("/api/market/status"), noBindings)).status,502);
+  assert.equal((await reader.fetch(req("/api/market/status"), {RISK_MARKET:{fetch:async()=>Response.redirect("https://example.test",302)}})).status,502);
+  assert.equal((await readPublicPreview(new Request("https://pr.zxai-pr-preview.pages.dev/api/public/status"), noBindings)).status,502);
+  assert.equal(await readPublicPreview(new Request("https://zxai.trade/api/public/status"), noBindings), undefined);
+  assert.equal(await readPublicPreview(new Request("https://other.pages.dev/api/public/status"), noBindings), undefined);
 });

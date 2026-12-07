@@ -195,7 +195,9 @@ The complete Pages artifact is in `.output/zxai-trade/`. Keep `site/`, `function
 
 Pull requests to `beta` build and archive the candidate in GitHub Actions. For a branch in this repository, a separate job publishes only the built files to `zxai-built-pr-<number>`. The `zxai-pr-preview` Pages project's Git integration serves that branch with `site` as its output directory. The Actions run summary contains the URL once the deployed commit and public APIs have been checked. Fork PRs receive the build artifact only.
 
-The preview reads public data from `zxai.trade`. Private trading sign-in and the production Turnstile challenge remain scoped to the production hostname. Production releases continue to use the existing `zxai-trade` Pages project.
+The preview Pages project gets a single service binding, `ZXAI_PUBLIC_READER`, pointing to the dedicated `zxai-pr-public-reader` Worker. It serves anonymous GETs for Signal, public Status metrics, and market quotes and history. The Worker uses the existing Signal, Runtime, and market service bindings; it has no secrets or public URL. Deploy the reader from reviewed code using `npx wrangler deploy --config sites/zxai-trade/preview-reader/wrangler.jsonc` before enabling its binding in the preview project. PR artifacts do not deploy or change the reader.
+
+Private trading sign-in and the production Turnstile challenge remain scoped to the production hostname. Production releases continue to use the existing `zxai-trade` Pages project.
 
 ## Design
 
