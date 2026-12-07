@@ -78,8 +78,52 @@ jobs:
           for page in / /notes/ /lab/boopi-cycling/ /lab/yuzi/ /lab/trading/ /status/; do
             curl -fsS --retry 2 --max-time 20 "$url$page" -o /dev/null
           done
-          curl -fsS --retry 2 --max-time 20 "$url/api/briefings/latest" | jq -e '.dataOrigin == "real" and (.items | type == "array")' > /dev/null
-          curl -fsS --retry 2 --max-time 20 "$url/api/public/status" | jq -e '(.stale | type == "boolean") and has("runtime")' > /dev/null
+          curl -fsS --retry 2 --max-time 20 "$url/api/market/providers" | jq -e '(.data.quote | length) > 0' > /dev/null
           code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$url/api/private/market-agent/profile")
           test "$code" = 404
           echo "[Open the verified preview]($url/) · commit \`$SOURCE_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+
+
+  live-data:
+    needs: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {}
+    env:
+      PREVIEW_URL: https://zxai-built-pr-${{ github.event.pull_request.number }}.zxai-pr-preview.pages.dev
+    steps:
+      - name: Verify live Signal and Runtime
+        run: |
+          python3 - <<'PYTHON'
+          import json
+          import os
+          import sys
+          from urllib.error import HTTPError, URLError
+          from urllib.request import urlopen
+
+          def read(url):
+              try:
+                  with urlopen(url, timeout=15) as response:
+                      return response.status, json.load(response)
+              except HTTPError as error:
+                  return error.code, {}
+              except (URLError, TimeoutError, ValueError):
+                  return 0, {}
+
+          checks = [
+              ("Signal", "/api/briefings/latest", "https://signal-api.zx-dx.xyz/api/briefings/latest",
+               lambda data: data.get("dataOrigin") == "real" and isinstance(data.get("items"), list)),
+              ("Status", "/api/public/status", "https://runtime-api.zx-dx.xyz/api/v1/public/status",
+               lambda data: isinstance(data.get("stale"), bool) and "runtime" in data),
+          ]
+          failed = False
+          for label, path, source, valid in checks:
+              status, data = read(os.environ["PREVIEW_URL"] + path)
+              if status == 200 and isinstance(data, dict) and valid(data):
+                  print(f"{label}: live public data returned")
+                  continue
+              upstream, _ = read(source)
+              print(f"::error::{label} preview returned {status}; direct public source returned {upstream}.")
+              failed = True
+          sys.exit(int(failed))
+          PYTHON
