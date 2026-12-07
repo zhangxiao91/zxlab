@@ -97,18 +97,21 @@ jobs:
           python3 - <<'PYTHON'
           import json
           import os
+          import subprocess
           import sys
-          from urllib.error import HTTPError, URLError
-          from urllib.request import urlopen
 
           def read(url):
-              try:
-                  with urlopen(url, timeout=15) as response:
-                      return response.status, json.load(response)
-              except HTTPError as error:
-                  return error.code, {}
-              except (URLError, TimeoutError, ValueError):
+              result = subprocess.run(
+                  ["curl", "-sS", "--max-time", "15", "-H", "Accept: application/json",
+                   "-w", "\n%{http_code}", url], capture_output=True, text=True,
+              )
+              body, _, status = result.stdout.rpartition("\n")
+              if result.returncode or not status.isdigit():
                   return 0, {}
+              try:
+                  return int(status), json.loads(body)
+              except ValueError:
+                  return int(status), {}
 
           checks = [
               ("Signal", "/api/briefings/latest", "https://signal-api.zx-dx.xyz/api/briefings/latest",
