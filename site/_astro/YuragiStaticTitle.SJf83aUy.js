@@ -1,0 +1,1 @@
+import{YuragiStaticTitle as e,yuragiStaticOutlines as t}from"./YuragiStaticTitle.dnHq1XpV.js";export{e as YuragiStaticTitle,t as yuragiStaticOutlines};

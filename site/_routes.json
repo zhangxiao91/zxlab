@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "include": [
+    "/api/briefings/latest",
+    "/api/public/status",
+    "/api/market/*",
+    "/api/private/session",
+    "/api/private/market-agent/*",
+    "/api/risk/review",
+    "/api/holdings/parse-draft"
+  ],
+  "exclude": []
+}

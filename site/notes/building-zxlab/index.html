@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><link rel="canonical" href="https://zxai.trade/notes/building-zxlab/"><link rel="sitemap" href="/sitemap-index.xml"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Building ZXLab by hand | zxlab</title><meta name="description" content="Notes from building a personal website from an empty Astro project."><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="generator" content="Astro v7.0.5"><meta property="og:type" content="website"><meta property="og:title" content="Building ZXLab by hand | zxlab"><meta property="og:description" content="Notes from building a personal website from an empty Astro project."><meta property="og:url" content="https://zxai.trade/notes/building-zxlab/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Building ZXLab by hand | zxlab"><meta name="twitter:description" content="Notes from building a personal website from an empty Astro project."><link rel="stylesheet" href="/_astro/Layout.DK4ss5Ot.css"></head><body><div class="site-shell"><header class="site-header"><a class="site-name" href="/">zxlab</a><button class="site-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" aria-label="Open navigation"><span aria-hidden="true"></span><span aria-hidden="true"></span></button><nav class="site-nav" id="site-navigation" aria-label="Main navigation"><a href="/briefing/">Signal</a><a href="/projects/">Projects</a><a href="/notes/" aria-current="page">Notes</a><a href="/lab/">Lab</a><a href="/status/">Status</a><a href="/about/">About</a></nav></header><script type="module" src="/_astro/SiteHeader.astro_astro_type_script_index_0_lang.Dz49aCdK.js"></script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Building ZXLab by hand","description":"Notes from building a personal website from an empty Astro project.","datePublished":"2026-07-03T00:00:00.000Z","dateModified":"2026-07-03T00:00:00.000Z","mainEntityOfPage":"https://zxai.trade/notes/building-zxlab","url":"https://zxai.trade/notes/building-zxlab","keywords":["Astro","Web","Learning"]}</script><main class="note-detail-page" style="--note-accent: #d8ff73"><div class="reading-progress" aria-hidden="true"><span class="reading-progress__bar"></span></div><article class="longform-note"><header class="longform-hero"><div class="longform-hero__media" data-longform-image><img src="https://picsum.photos/seed/editorial-code-study/1800/1200" alt="Abstract monochrome editorial forms representing a hand-built digital workspace" fetchpriority="high"></div><div class="longform-hero__wash" aria-hidden="true"></div><div class="longform-hero__content"><a href="/notes/">← Back to notes</a><time datetime="2026-07-03T00:00:00.000Z">Updated July 3, 2026</time><h1 aria-label="Building ZXLab by hand"><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(c,s,d)=>s in c?g(c,s,{enumerable:!0,configurable:!0,writable:!0,value:d}):c[s]=d;var l=(c,s,d)=>w(c,typeof s!="symbol"?s+"":s,d);var E=new Set(["__proto__","constructor","prototype"]);{let c={0:t=>y(t),1:t=>d(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(d(t)),5:t=>new Set(d(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in c?c[p](e):void 0},d=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let n=this.querySelectorAll("astro-slot"),r={},i=this.querySelectorAll("template[data-astro-template]");for(let o of i){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of n){let a=o.closest(this.tagName);a!=null&&a.isSameNode(this)&&(r[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let a=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(a+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${a}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,r,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),n.disconnect(),this.childrenConnectedCallback()},n=new MutationObserver(()=>{var r;((r=this.lastChild)==null?void 0:r.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});n.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let n=new URL(e,document.baseURI),r=`astro-retry=${Date.now()}`,i=n.hash.replace(/^#/,"");return n.hash=i?`${i}&${r}`:r,n.toString()}async importWithRetry(e){try{return await import(e)}catch(n){return await new Promise(r=>setTimeout(r,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let n=this.getAttribute("component-url"),r=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:n}});this.dispatchEvent(r)&&console.error(`[astro-island] Error hydrating ${n}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),n=this.getAttribute("client");if(Astro[n]===void 0){window.addEventListener(`astro:${n}`,()=>this.start(),{once:!0});return}try{await Astro[n](async()=>{let r=this.getAttribute("renderer-url");try{let[i,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),r?this.importWithRetry(r):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=i;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=i[h]}return this.hydrator=u,this.hydrate}catch(i){return this.handleHydrationError(i),()=>{}}},e,this)}catch(r){this.handleHydrationError(r)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="ZR8LFy" prefix="r1" component-url="/_astro/YuragiStaticTitle.SJf83aUy.js" component-export="YuragiStaticTitle" renderer-url="/_astro/client.Q7CejpgI.js" props="{&quot;text&quot;:[0,&quot;Building ZXLab by hand&quot;],&quot;size&quot;:[0,108],&quot;maxWidth&quot;:[0,1450],&quot;revealOnView&quot;:[0,true],&quot;hover&quot;:[0,&quot;outline&quot;],&quot;motionPreset&quot;:[0,&quot;section-reveal&quot;],&quot;className&quot;:[0,&quot;note-detail-title-yuragi&quot;]}" ssr client="load" opts="{&quot;name&quot;:&quot;YuragiStaticTitle&quot;,&quot;value&quot;:true}" await-children><style data-yuragi-style="">.yuragi-root {
+  overflow: visible;
+  fill: currentColor;
+  stroke: transparent;
+  stroke-width: 20px;
+}
+
+.yuragi-root [data-group-motion] {
+  transform-origin: 0 0;
+  transition: transform 200ms ease;
+}
+
+.yuragi-root[data-hover="outline"] {
+  transition:
+    fill 200ms ease,
+    stroke 200ms ease;
+}
+
+.yuragi-root[data-hover="outline"]:hover {
+  fill: color-mix(in srgb, currentColor 25%, transparent);
+  stroke: currentColor;
+}
+
+.yuragi-root[data-hover="outline"]:hover [data-group-motion] {
+  transform: translate(
+    var(--yuragi-hover-x, 0px),
+    var(--yuragi-hover-y, 0px)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yuragi-root,
+  .yuragi-root [data-group-motion] {
+    transition-duration: 0ms;
+  }
+
+  .yuragi-root[data-hover="outline"]:hover [data-group-motion] {
+    transform: translate(0, 0);
+  }
+}
+</style><span class="yuragi-static-title"><span class="note-detail-title-yuragi">Building ZXLab by hand</span></span><!--astro:end--></astro-island></h1><p>Notes from building a personal website from an empty Astro project.</p></div></header><div class="longform-layout"><aside class="longform-rail" aria-label="Article information"><div class="longform-rail__meta"><p>Filed under</p><span class="longform-category">Technical note</span><ul aria-label="Building ZXLab by hand tags"><li>Astro</li><li>Web</li><li>Learning</li></ul></div><nav class="longform-toc" aria-label="Table of contents"><p>On this page</p><ol><li class="longform-toc__depth-2"><a href="#why-begin-by-hand">Why begin by hand</a></li><li class="longform-toc__depth-2"><a href="#structure-before-surface">Structure before surface</a></li><li class="longform-toc__depth-3"><a href="#content-as-a-first-class-layer">Content as a first-class layer</a></li><li class="longform-toc__depth-2"><a href="#what-the-first-version-established">What the first version established</a></li><li class="longform-toc__depth-2"><a href="#a-constraint-worth-keeping">A constraint worth keeping</a></li><li class="longform-toc__depth-2"><a href="#what-comes-next">What comes next</a></li></ol></nav></aside><div class="longform-body prose"><p>I started ZXLab with two constraints:</p>
+<ol>
+<li>Build the main site by hand.</li>
+<li>Define a visual system before asking agents to extend it.</li>
+</ol>
+<p>The goal is to understand the structure well enough that automation remains a tool rather than a source of architectural mystery.</p>
+<h2 id="why-begin-by-hand">Why begin by hand</h2>
+<p>Starting from an empty Astro project made every early decision visible. Routing, shared layouts, content models, metadata, and responsive behavior could not disappear behind a prebuilt theme.</p>
+<p>That does not mean every layer needs to remain handmade forever. It means I want to understand the shape of the system before deciding where automation is useful.</p>
+<blockquote>
+<p>The aim is not to avoid tools. It is to keep architectural choices legible after the tools have done their work.</p>
+</blockquote>
+<h2 id="structure-before-surface">Structure before surface</h2>
+<p>The first version separates reusable interface pieces from content and route-level composition:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>src/</span></span>
+<span class="line"><span>├── components/   Shared interface pieces</span></span>
+<span class="line"><span>├── content/      Markdown notes</span></span>
+<span class="line"><span>├── data/         Structured project records</span></span>
+<span class="line"><span>├── layouts/      Page shells and metadata</span></span>
+<span class="line"><span>├── pages/        File-based routes</span></span>
+<span class="line"><span>└── styles/       Design tokens and page systems</span></span></code></pre>
+<p>That separation keeps the content pipeline deliberately small. Projects live in typed data, while longer writing uses Astro Content Collections and a validated frontmatter schema.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Source of truth</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Projects</td>
+<td><code>src/data/projects.ts</code></td>
+<td>Structured project metadata</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td><code>src/content/notes/*.md</code></td>
+<td>Long-form Markdown writing</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td>Astro components and pages</td>
+<td>Semantic presentation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="content-as-a-first-class-layer">Content as a first-class layer</h3>
+<p>A note is not a blob of HTML pasted into a page. Its title, description, publication date, tags, and draft state are validated before the site builds. The Markdown body stays portable and readable without the surrounding interface.</p>
+<h2 id="what-the-first-version-established">What the first version established</h2>
+<p>The initial hand-built pass produced:</p>
+<ul>
+<li>A shared document layout with canonical and social metadata.</li>
+<li>Static routes for the homepage, projects, notes, About page, and error page.</li>
+<li>A typed project data layer and Markdown content collection.</li>
+<li>Responsive behavior without a component framework or utility CSS dependency.</li>
+<li>A production build deployed through Cloudflare Pages.</li>
+</ul>
+<p>The visual experiments on the <code>beta</code> branch now sit on top of that foundation. They can be changed aggressively without changing how the underlying content is stored.</p>
+<h2 id="a-constraint-worth-keeping">A constraint worth keeping</h2>
+<p>The most useful constraint is simple: <strong>understand the system before hiding it</strong>. It encourages small interfaces, explicit data flow, and fewer dependencies added only for convenience.</p>
+<p>When a new abstraction arrives, it should solve a problem the existing code has made concrete. That is a slower way to begin, but a clearer way to continue.</p>
+<h2 id="what-comes-next">What comes next</h2>
+<p>ZXLab will keep accumulating projects and notes as the work develops. Project pages will gain real screenshots and process material when those sources are ready, and the notebook will remain the place for decisions that do not fit inside a polished case study.</p>
+<p>The current implementation can be explored through the <a href="/projects/zxlab/">ZXLab project page</a>.</p>
+</div></div></article><section class="note-navigation" aria-labelledby="note-navigation-title"><div class="note-navigation__heading"><p>Keep reading</p><h2 id="note-navigation-title">Follow the thread through the notebook.</h2></div><a class="note-navigation__archive" href="/notes/"><span>Return to the notes archive</span><span aria-hidden="true">↗</span></a></section><section class="longform-cta" aria-labelledby="longform-cta-title"><p>Ideas become more useful when they return to the work.</p><h2 id="longform-cta-title">Continue from the notebook into the projects.</h2><a class="notes-button notes-button--light" href="/projects/"><span>Explore projects</span><span aria-hidden="true">↗</span></a></section></main><script type="module" src="/_astro/_id_.astro_astro_type_script_index_0_lang.r3KCWTDX.js"></script><footer class="site-footer"><p>Built by <a href="/about/">zhangxiao</a>. Powered by <a href="https://astro.build/" target="_blank" rel="noreferrer">Astro</a>. Copiloted with <a href="https://openai.com/codex/" target="_blank" rel="noreferrer">Codex</a>. Deployed on <a href="https://www.cloudflare.com/" target="_blank" rel="noreferrer">Cloudflare</a>.</p></footer></div></body></html>

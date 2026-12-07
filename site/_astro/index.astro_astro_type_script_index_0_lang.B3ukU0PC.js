@@ -1,0 +1,1 @@
+import{gsapWithCSS as e}from"./gsap.Bx2UBdU-.js";e.matchMedia().add(`(prefers-reduced-motion: no-preference)`,()=>{e.from(`.lab-hero__copy > *`,{y:46,opacity:0,duration:1.05,stagger:.09,ease:`power3.out`})});
