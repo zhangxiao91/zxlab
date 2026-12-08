@@ -80,7 +80,6 @@ export default {
     try {
       if (request.method === "GET" && url.pathname === "/health") return json({ ok: true, service: "zx-runtime" });
       if (request.method === "GET" && url.pathname === "/api/v1/public/status") {
-        if ((await repository.latestRows()).length === 0) await probe(env, "cold-start");
         return json(await publicSnapshot(repository), 200, { ...cors(request, env), "cache-control": "public, max-age=15, s-maxage=30" });
       }
       if (url.pathname.startsWith("/api/v1/private/")) {
@@ -90,7 +89,14 @@ export default {
       if (url.pathname.startsWith("/api/v1/private/signal/")) return proxySignal(request, env, url.pathname, traceId);
       if (url.pathname.startsWith("/api/v1/private/memory")) return proxyMemory(request, env, url.pathname);
       const privateCors = cors(request, env);
-      if (request.method === "GET" && url.pathname === "/api/v1/private/overview") return json({ snapshot: await publicSnapshot(repository), services: await repository.services(), incidents: await repository.incidents() }, 200, privateCors);
+      if (request.method === "GET" && url.pathname === "/api/v1/private/overview") {
+        const rows = await repository.latestRows();
+        return json({
+          snapshot: await publicSnapshot(repository, rows),
+          services: await repository.services(rows),
+          incidents: await repository.incidents(),
+        }, 200, privateCors);
+      }
       if (request.method === "GET" && url.pathname === "/api/v1/private/services") return json({ services: await repository.services() }, 200, privateCors);
       if (request.method === "GET" && url.pathname === "/api/v1/private/incidents") return json({ incidents: await repository.incidents() }, 200, privateCors);
       if (request.method === "POST" && url.pathname === "/api/v1/private/probes/run") return json({ runId: await probe(env, "manual") }, 202, privateCors);
@@ -110,12 +116,18 @@ export default {
     }
   },
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
-    const repository = new RuntimeRepository(env.DB);
+    const scheduledTime = controller.scheduledTime;
+    const purge = () => new RuntimeRepository(env.DB).purge(
+      new Date(scheduledTime - 30 * 86_400_000).toISOString(),
+      new Date(scheduledTime - 180 * 86_400_000).toISOString(),
+    );
     if (controller.cron === "17 3 * * *") {
-      const now = Date.now();
-      ctx.waitUntil(repository.purge(new Date(now - 30 * 86_400_000).toISOString(), new Date(now - 180 * 86_400_000).toISOString()));
+      ctx.waitUntil(purge());
       return;
     }
-    ctx.waitUntil(probe(env, "scheduled"));
+    const sampling = probe(env, "scheduled");
+    // Run a single bounded cleanup after sampling, even if capacity prevented a write.
+    const cleanupDue = new Date(scheduledTime).getUTCMinutes() % 10 === 0;
+    ctx.waitUntil(cleanupDue ? sampling.finally(purge) : sampling);
   },
 } satisfies ExportedHandler<Env>;
