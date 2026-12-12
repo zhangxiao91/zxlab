@@ -328,14 +328,31 @@ test("only an authenticated Signal caller may bind its invocation id to Gateway 
   assert.equal(resolveAIRequestId(new Request(request.url, { headers: { "x-request-id": "invalid" } }), "signal", () => "generated"), "generated");
 });
 
-test("Signal editorial filtering allows DeepSeek enough time for reasoning output", () => {
+test("Signal edition requests finish within the worker stream deadline", () => {
   assert.deepEqual(resolveTaskPolicy({ ...input, task: "signal-editorial-filter" }), {
-    timeoutMs: 60_000,
-    totalBudgetMs: 120_000,
+    timeoutMs: 100_000,
+    totalBudgetMs: 110_000,
     maxOutputTokens: 8_000,
     temperature: 0,
   });
   assert.equal(resolveTaskPolicy({ ...input, task: "signal-briefing" }).maxOutputTokens, 12_000);
+  assert.ok(resolveTaskPolicy({ ...input, task: "signal-briefing" }).totalBudgetMs < 120_000);
+});
+
+test("low reasoning effort is reserved for Signal editions on the supported model", async () => {
+  const efforts: unknown[] = [];
+  const fetcher: typeof fetch = async (_url, init) => {
+    efforts.push(JSON.parse(String(init?.body)).reasoning_effort);
+    return Response.json({ choices: [{ message: { content: "ok" } }] });
+  };
+  const adapter = new OpenAICompatibleAdapter();
+  const context = { fetcher, requestId: "signal-effort", timeoutMs: 1_000 };
+  const model = getDefaultModelChain({ OPENAI_TEXT_BASE_URL: "https://example.com", OPENAI_TEXT_API_KEY: "test", OPENAI_TEXT_MODEL: "gpt-5.6-sol" })[0];
+  for (const task of ["signal-editorial-filter", "signal-briefing", "notes-summary"]) {
+    await adapter.generate(model, { ...input, task }, context);
+  }
+  await adapter.generate(candidates[0], { ...input, task: "signal-briefing" }, context);
+  assert.deepEqual(efforts, ["low", "low", undefined, undefined]);
 });
 
 for (const mode of ["generate", "stream"] as const) {

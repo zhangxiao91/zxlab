@@ -98,11 +98,14 @@ function usage(root: Record<string, unknown>): AIUsage | undefined {
 }
 
 function requestBody(candidate: ModelCandidate, input: GenerateAIInput, streaming: boolean): string {
+  const dailySignal = input.task === "signal-editorial-filter" || input.task === "signal-briefing";
+  const useLowEffort = dailySignal && candidate.provider === "openai" && candidate.model === "gpt-5.6-sol";
   return JSON.stringify({
     model: candidate.model,
     messages: input.messages,
     temperature: input.temperature,
     max_tokens: input.maxOutputTokens,
+    ...(useLowEffort ? { reasoning_effort: "low" } : {}),
     ...(candidate.provider === "deepseek" && input.responseFormat?.type === "json" ? { thinking: { type: "disabled" } } : {}),
     ...(input.responseFormat?.type === "json" ? { response_format: { type: "json_object" } } : {}),
     ...(streaming ? { stream: true, stream_options: { include_usage: true } } : {}),

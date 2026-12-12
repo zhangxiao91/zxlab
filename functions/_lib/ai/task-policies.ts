@@ -16,8 +16,9 @@ export const TASK_POLICIES: Record<string, Partial<AITaskPolicy>> = {
   "market-agent-financial-tool-plan": { timeoutMs: 12_000, totalBudgetMs: 12_000, maxOutputTokens: 80, temperature: 0 },
   "market-agent-thesis-impact": { timeoutMs: 12_000, totalBudgetMs: 12_000, maxOutputTokens: 1_200, temperature: 0 },
   "holdings-parse": { maxOutputTokens: 2_400, temperature: 0 },
-  "signal-editorial-filter": { timeoutMs: 60_000, totalBudgetMs: 120_000, maxOutputTokens: 8_000, temperature: 0 },
-  "signal-briefing": { timeoutMs: 60_000, totalBudgetMs: 150_000, maxOutputTokens: 12_000, temperature: 0 },
+  // Finish the edition or return a fallback before Signal's 120s stream deadline.
+  "signal-editorial-filter": { timeoutMs: 100_000, totalBudgetMs: 110_000, maxOutputTokens: 8_000, temperature: 0 },
+  "signal-briefing": { timeoutMs: 100_000, totalBudgetMs: 110_000, maxOutputTokens: 12_000, temperature: 0 },
   "signal-annotation-reply": { timeoutMs: 20_000, totalBudgetMs: 40_000, maxOutputTokens: 1_200, temperature: 0.1 },
   "signal-memory-extraction": { timeoutMs: 20_000, totalBudgetMs: 40_000, maxOutputTokens: 800, temperature: 0 },
   "signal-memory-consolidation": { timeoutMs: 30_000, totalBudgetMs: 60_000, maxOutputTokens: 1_600, temperature: 0 },
