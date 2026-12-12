@@ -50,8 +50,7 @@ const noteIndex = sortedNotes.findIndex((item) => item.id === note.id);
 const previousNote = sortedNotes[noteIndex + 1];
 const nextNote = sortedNotes[noteIndex - 1];
 const tableOfContents = headings.filter((heading) => heading.depth <= 3);
-const cover = note.data.cover ?? "https://picsum.photos/seed/quiet-notebook/1800/1200";
-const coverAlt = note.data.coverAlt ?? "Abstract monochrome notebook study";
+const cover = note.data.cover && !note.data.cover.startsWith("https://picsum.photos/") ? note.data.cover : null;
 const categoryLabel = note.data.category === "technical" ? "Technical note" : "Journal entry";
 const referenceGraph = referenceGraphData as { version: 1; nodes: Record<string, ReferenceNode> };
 const references = referenceGraph.nodes[note.id];
@@ -93,15 +92,19 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 
     <article class="longform-note">
       <header class="longform-hero">
-        <div class="longform-hero__media" data-longform-image>
-          <img src={cover} alt={coverAlt} fetchpriority="high" />
-        </div>
+        {cover ? (
+          <div class="longform-hero__media" data-longform-image>
+            <img src={cover} alt={note.data.coverAlt ?? ""} fetchpriority="high" />
+          </div>
+        ) : (
+          <div class="longform-hero__media typeset-cover" aria-hidden="true"></div>
+        )}
         <div class="longform-hero__wash" aria-hidden="true"></div>
 
         <div class="longform-hero__content">
           <a href="/notes">← Back to notes</a>
           <time datetime={noteDate.toISOString()}>
-            {note.data.updatedAt ? "Updated" : "Published"} {dateFormatter.format(noteDate)}
+            {noteDate > note.data.publishedAt ? "Updated" : "Published"} {dateFormatter.format(noteDate)}
           </time>
           <h1 aria-label={note.data.title}>
             {yuragiNoteTitle ? (
@@ -257,6 +260,20 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
       </a>
     </section>
   </main>
+
+  <style>
+    .typeset-cover {
+      background:
+        radial-gradient(ellipse at 84% 26%, color-mix(in srgb, var(--note-accent) 22%, transparent), transparent 48%),
+        radial-gradient(#96bc9e44 1px, transparent 1.3px) 0 0 / 21px 21px,
+        #10211c;
+    }
+    .longform-hero:has(.typeset-cover) {
+      min-height: min(80svh, 48rem);
+      padding-bottom: clamp(3rem, 6vw, 5.5rem);
+    }
+    .longform-hero:has(.typeset-cover) h1 { line-height: 1.1; }
+  </style>
 
   <script>
     import gsap from "gsap";
