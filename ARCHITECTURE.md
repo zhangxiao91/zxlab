@@ -89,7 +89,7 @@ adapter. Callers cannot select providers or models.
 operations. A scheduled probe run calls protected health endpoints on Pages,
 Signal, zxtoolkit, and the risk market Worker through service bindings where
 possible. It stores normalized samples, probe runs, activities, and incidents
-in its own `zx-runtime` D1 database.
+in its own `zx-runtime-v2` D1 database.
 
 Runtime exposes two API surfaces:
 
