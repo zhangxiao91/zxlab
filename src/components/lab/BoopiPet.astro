@@ -116,8 +116,18 @@
   .boopi.is-minimized .boopi__bubble { display: none; }
   .boopi.is-minimized .boopi__restore { display: block; }
 
-  @media (max-width: 680px) {
-    .boopi { --boopi-scale: 0.56; }
+  @media (max-width: 1560px) {
+    .boopi { --boopi-scale: 0.56; right: 1rem; }
+    .boopi__bubble { width: 100%; }
+  }
+
+  @media (max-width: 1407px) {
+    .boopi.is-minimized:not([style]) {
+      position: absolute;
+      top: calc(clamp(7.5rem, 11vw, 10rem) + 3rem);
+      bottom: auto;
+      right: var(--edge);
+    }
     .boopi__bubble { display: none; }
   }
 
@@ -297,11 +307,10 @@
     scheduleAmbient();
   }
 
-  startIdle();
   root?.addEventListener('mouseenter', () => {
     hovered = true;
     window.clearTimeout(ambientTimer);
-    if (!manualSequence) {
+    if (!manualSequence && !root.classList.contains('is-minimized')) {
       animate('waving', 'A small hello from Boopi.', 1, () => {
         animate('idle', 'Boopi is watching the lab.');
       });
@@ -309,7 +318,7 @@
   });
   root?.addEventListener('mouseleave', () => {
     hovered = false;
-    if (!manualSequence) startIdle();
+    if (!manualSequence && !root?.classList.contains('is-minimized')) startIdle();
   });
   root?.addEventListener('click', (event) => {
     if ((event.target as HTMLElement).closest('button')) return;
@@ -400,8 +409,10 @@
   const savedMinimized = localStorage.getItem(minimizedKey);
   if (
     savedMinimized === '1' ||
-    (savedMinimized === null && window.matchMedia('(max-width: 680px)').matches)
+    (savedMinimized === null && window.matchMedia('(max-width: 1407px)').matches)
   ) {
     root?.classList.add('is-minimized');
+  } else {
+    startIdle();
   }
 </script>
