@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import {
   mkdir,
+  realpath,
   readFile,
   readdir,
   rm,
@@ -373,13 +374,19 @@ function assetFilename(original: string, index: number): string {
 
 async function findAttachment(vaultRoot: string, source: SourceNote, target: string): Promise<string> {
   const cleanTarget = decodeURIComponent(target).split("#", 1)[0];
+  const root = await realpath(vaultRoot);
+  const withinVault = async (file: string) => {
+    const actual = await realpath(file);
+    if (!actual.startsWith(root + path.sep)) throw new Error("附件必须位于当前仓库内。");
+    return actual;
+  };
   const direct = [
     path.resolve(path.dirname(source.absolutePath), cleanTarget),
     path.resolve(vaultRoot, cleanTarget),
     path.resolve(vaultRoot, "assets", cleanTarget),
   ];
   for (const candidate of direct) {
-    if (existsSync(candidate) && (await stat(candidate)).isFile()) return candidate;
+    if (existsSync(candidate) && (await stat(candidate)).isFile()) return withinVault(candidate);
   }
 
   const basename = path.basename(cleanTarget);
@@ -394,7 +401,7 @@ async function findAttachment(vaultRoot: string, source: SourceNote, target: str
     }
   }
   await walk(vaultRoot);
-  if (matches.length === 1) return matches[0];
+  if (matches.length === 1) return withinVault(matches[0]);
   if (matches.length > 1) throw new Error(`Attachment "${target}" is ambiguous in ${source.key}.`);
   throw new Error(`Attachment "${target}" referenced by ${source.key} was not found.`);
 }
@@ -416,6 +423,7 @@ function decodeDataUri(uri: string): { extension: string; bytes: Uint8Array } {
 }
 
 async function transformMarkdown(args: {
+  selectedOnly?: boolean;
   source: SourceNote;
   slug: string;
   vaultRoot: string;
@@ -453,11 +461,18 @@ async function transformMarkdown(args: {
       }
       bytes = await readFile(sourcePath);
     }
-    const filename = assetFilename(`${path.basename(target, path.extname(target)) || "image"}${extension}`, assets.length);
+    if (args.selectedOnly) {
+      if (extension === ".svg") throw new Error("请把 SVG 导出为 PNG 后再发布。");
+      const { default: sharp } = await import("sharp");
+      bytes = await sharp(bytes, { animated: true }).webp({ quality: 90 }).toBuffer();
+      extension = ".webp";
+    }
+    const stem = args.selectedOnly ? "image" : path.basename(target, path.extname(target)) || "image";
+    const filename = assetFilename(stem + extension, assets.length);
     const repoPath = normalizeRelative(path.join("public", "assets", "notes", slug, filename));
     const publicPath = `/${normalizeRelative(path.join("assets", "notes", slug, filename))}`;
     assets.push({ repoPath, publicPath, bytes, digest: digest(bytes) });
-    return { type: "image", url: publicPath, alt: alt || path.basename(target, path.extname(target)) };
+    return { type: "image", url: publicPath, alt: alt || (args.selectedOnly ? "" : path.basename(target, path.extname(target))) };
   }
 
   async function convertText(value: string): Promise<any[]> {
@@ -478,7 +493,8 @@ async function transformMarkdown(args: {
         const parsed = parseWikiTarget(match[2]);
         const targetNote = resolveNoteTarget(parsed.target, source, resolver);
         if (embedded && (!targetNote || IMAGE_EXTENSIONS.has(path.extname(parsed.target).toLowerCase()))) {
-          nodes.push(await addAsset(parsed.target, parsed.label));
+          const alt = args.selectedOnly && !match[2].includes("|") ? "" : parsed.label;
+          nodes.push(await addAsset(parsed.target, alt));
         } else if (targetNote) {
           const targetEntry = activeBySource.get(targetNote.key);
           if (targetEntry) {
@@ -522,6 +538,17 @@ async function transformMarkdown(args: {
   }
 
   async function walk(node: any): Promise<void> {
+    if (args.selectedOnly) {
+      if (node.type === "html" || node.type === "definition") {
+        throw new Error("请把 HTML 和引用式链接改成普通 Markdown 后再发布。");
+      }
+      if (node.type === "link" && !/^(?:https?:\/\/|#|\/notes\/)/i.test(node.url)) {
+        throw new Error("正文里还有本地链接。请改成公开网址或已发布文章的双链。");
+      }
+      if (node.type === "image" && /^(?:https?:|\/)/i.test(node.url)) {
+        throw new Error("请使用仓库内的相对图片路径，以便离线预览。");
+      }
+    }
     if (!node || node.type === "code" || node.type === "inlineCode" || node.type === "html") return;
     if (node.type === "link" && isHttpUrl(node.url)) {
       const label = stripMarkdown((node.children ?? []).map((child: any) => child.value ?? "").join("")) || node.url;
@@ -561,6 +588,74 @@ async function transformMarkdown(args: {
     assets,
     warnings: uniqueBy(warnings, (item) => item),
   };
+}
+
+// A single-note preview can only resolve links against the published collection.
+// It never scans the vault for other Markdown files or rewrites its sync manifest.
+export async function prepareEdition(repoRoot: string, file: string, today: string) {
+  const absolutePath = await realpath(file);
+  if (!/\.md$/i.test(absolutePath)) throw new Error("请选择一篇 Markdown 笔记。");
+  const { data, body } = parseFrontmatter(await readFile(absolutePath, "utf8"));
+  if (!body.trim() || data.draft === true || data.publish === false) {
+    throw new Error("这篇笔记为空或被标记为草稿。请先确认正文和发布状态。");
+  }
+  if (body.includes("%%")) throw new Error("正文含有 Obsidian 私人批注，请先移除。");
+  let vaultRoot = path.dirname(absolutePath);
+  while (!existsSync(path.join(vaultRoot, ".obsidian"))) {
+    const parent = path.dirname(vaultRoot);
+    if (parent === vaultRoot) {
+      vaultRoot = path.dirname(absolutePath);
+      break;
+    }
+    vaultRoot = parent;
+  }
+  const key = normalizeRelative(path.relative(vaultRoot, absolutePath));
+  const name = path.basename(file, path.extname(file));
+  const manifest = await readJson<SyncManifest>(path.join(repoRoot, "scripts/obsidian-notes-manifest.json"), emptyManifest());
+  const legacy = Object.values(manifest.notes).find(entry => entry.source === key);
+  const slug = slugifyNote(String(data.slug || legacy?.slug || name));
+  const title = String(data.title || firstHeading(body) || name).trim();
+  const category = data.category ?? legacy?.category ?? "journal";
+  if (category !== "technical" && category !== "journal") throw new Error("分类应为 technical 或 journal。");
+  const source: SourceNote = {
+    key, title, category, absolutePath, body, data, aliases: [], publish: true, modifiedAt: today,
+  };
+  const folder = path.join(repoRoot, "src/content/notes");
+  const publicNotes = new Map<string, SourceNote>();
+  const entries: Record<string, ManifestEntry> = Object.create(null);
+  for (const filename of await listMarkdownFiles(folder)) {
+    const existing = parseFrontmatter(await readFile(filename, "utf8")).data;
+    const id = path.basename(filename, ".md");
+    if (id === slug && existing.selectedEdition !== true && legacy?.slug !== slug) {
+      throw new Error("网址已被其他文章使用。请用 slug 指定新网址，原文章会保留。");
+    }
+    if (existing.draft === true) continue;
+    const published = { ...source, key: id + ".md", title: String(existing.title) };
+    publicNotes.set(published.key, published);
+    entries[id] = {
+      slug: id, source: published.key, title: published.title, aliases: [], category,
+      publishedAt: String(existing.publishedAt), updatedAt: String(existing.updatedAt || existing.publishedAt),
+      output: normalizeRelative(path.relative(repoRoot, filename)), assets: [], digest: "",
+    };
+  }
+  const result = await transformMarkdown({
+    selectedOnly: true, source, slug, vaultRoot, repoRoot, resolver: buildSourceResolver(publicNotes), entries,
+  });
+  if (result.unpublished.length > 0 || /!?\[\[[^\]]+\]\]/.test(result.markdown)) {
+    throw new Error("存在未公开的双链。请改成可以公开的正文或已发布文章的链接。");
+  }
+  if (!result.markdown.trim()) throw new Error("去掉标题后还没有正文。");
+  const previous = entries[slug];
+  const metadata = {
+    title, category, selectedEdition: true,
+    description: String(data.description || descriptionFromBody(result.markdown)),
+    publishedAt: previous?.publishedAt || today, updatedAt: today,
+    tags: stringArray(data.tags), draft: false,
+    ...(result.assets.length ? { cover: result.assets[0].publicPath, coverAlt: title } : {}),
+  };
+  const markdown = `---\n${stringifyYaml(metadata).trim()}\n---\n\n${result.markdown}`;
+  const version = digest(markdown + JSON.stringify(result.assets.map(asset => asset.digest)));
+  return { slug, title, markdown, version, assets: result.assets, updating: Boolean(previous) };
 }
 
 function outputFrontmatter(source: SourceNote, entry: ManifestEntry, description: string): string {

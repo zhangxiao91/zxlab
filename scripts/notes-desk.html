@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>本机预览 · ZXLab Notes</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin:0; display:flex; flex-direction:column; height:100dvh; background:#e4e6df; color:#17231c; font:15px/1.5 system-ui,sans-serif }
+    header { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; padding:16px 4%; background:#fcfcf8; border-bottom:1px solid #ccd0c7 }
+    main { flex:1; min-height:0; display:grid; place-items:center }
+    iframe { border:none; background:white; width:100%; height:100% }
+    iframe.mobile { width:min(390px,100%); box-shadow:0 0 50px #0b302118 }
+    .details { flex:1; min-width:200px; overflow-wrap:anywhere }
+    strong { font-weight:650 }
+    p { margin:2px 0 0; font-size:13px; color:#566158 }
+    button, a { display:inline-block; padding:10px 16px; background:#142d23; border:none; color:white; border-radius:30px; cursor:pointer; font:inherit; text-decoration:none }
+    button:disabled { opacity:.45; cursor:default }
+    #width { background:#e7eddf; color:#183124 }
+    #error { color:#9d3821 }
+    [hidden] { display:none }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="details">
+      <strong id="title">本机预览</strong>
+      <p id="status" role="status">正在准备文章…</p>
+      <p id="error" role="alert"></p>
+    </div>
+    <button type="button" id="width">手机宽度</button>
+    <button type="button" id="publish" disabled>发布这个版本</button>
+    <a id="visit" hidden rel="noreferrer">查看正式页面 ↗</a>
+  </header>
+  <main><iframe title="文章预览" sandbox="allow-same-origin"></iframe></main>
+  <script>
+    const frame = document.querySelector("iframe");
+    const publish = document.querySelector("#publish");
+    const visit = document.querySelector("#visit");
+    const width = document.querySelector("#width");
+    const error = document.querySelector("#error");
+    let version, slug, sending = false, loaded = false;
+    width.onclick = () => {
+      width.textContent = frame.classList.toggle("mobile") ? "电脑宽度" : "手机宽度";
+    };
+    async function poll() {
+      try {
+        const state = await (await fetch("state")).json();
+        slug = state.slug;
+        document.querySelector("#title").textContent = state.title || "本机预览";
+        const link = slug ? "zxai.trade/notes/" + slug + "/" : "";
+        document.querySelector("#status").textContent = [state.message,link].filter(Boolean).join(" · ");
+        if (version !== state.version) {
+          version = state.version;
+          error.textContent = "";
+          loaded = false;
+          frame.onload = () => {
+            loaded = !!frame.contentDocument?.querySelector("article .longform-body");
+          };
+          frame.src = version ? "article?version=" + version : "about:blank";
+        }
+        publish.hidden = state.previewOnly || state.published;
+        publish.disabled = !loaded || !version || sending || state.busy;
+        visit.hidden = !state.published;
+        if (state.published) visit.href = "https://" + link;
+      } catch {
+        publish.disabled = true;
+        error.textContent = "本机预览已断开。请重新打开发布工具。";
+      }
+      setTimeout(poll, 1000);
+    }
+    publish.onclick = async () => {
+      if (!version || !confirm("将预览中的正文及图片公开提交到 GitHub 并发布到 zxai.trade/notes/" + slug + "/ ？")) return;
+      sending = true;
+      publish.disabled = true;
+      error.textContent = "";
+      try {
+        const result = await fetch("publish?version=" + version, { method: "POST" });
+        if (!result.ok) error.textContent = await result.text() || "请刷新预览后重试。";
+      } catch {
+        error.textContent = "连接中断，请先核对正式页再重试。";
+      } finally {
+        sending = false;
+      }
+    };
+    poll();
+  </script>
+</body>
+</html>

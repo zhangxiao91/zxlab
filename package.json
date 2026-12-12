@@ -36,6 +36,7 @@
     "typecheck": "astro check --tsconfig tsconfig.digital-starter.json --minimumSeverity error",
     "typecheck:ai": "tsc --noEmit --project tsconfig.ai.json --pretty false",
     "notes:publish:technical": "node --experimental-strip-types scripts/publish-obsidian-notes.ts technical",
+    "notes:desk": "node --experimental-strip-types scripts/notes-desk.ts",
     "notes:publish:journal": "node --experimental-strip-types scripts/publish-obsidian-notes.ts journal",
     "notes:covers:technical": "node --experimental-strip-types scripts/generate-note-covers.ts technical",
     "notes:covers:journal": "node --experimental-strip-types scripts/generate-note-covers.ts journal",
@@ -80,6 +81,7 @@
     "react-dom": "^19.2.7",
     "remark-parse": "^11.0.0",
     "remark-stringify": "^11.0.0",
+    "sharp": "^0.35.3",
     "unified": "^11.0.5",
     "yaml": "^2.9.0"
   },

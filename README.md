@@ -139,6 +139,28 @@ collections.
 
 ## Publishing notes from Obsidian
 
+### Publish one saved version on macOS
+
+In a dedicated checkout of `site/zxai-trade`, open `发布笔记.command` and
+choose a Markdown file. Save edits in Obsidian to refresh the local preview.
+Review the title, URL, images and body, then choose **发布这个版本** to
+commit that edition, verify a Pages preview and publish it to `zxai.trade`.
+The launcher uses Node 24, GitHub push access and an existing Wrangler login.
+Closing the preview leaves the original vault untouched.
+
+The filename supplies the default URL and the first heading supplies the
+title. Set `slug` to keep the same URL across renames. The default category is
+`journal`. Use `category: technical` for a technical note. The first attached
+image becomes the cover. The publisher re-encodes local images as WebP,
+discards private frontmatter, and checks Wiki Links against public articles.
+It stops on a private link, a private comment, an explicit draft or a file
+marked `publish: false`. It never deletes another post when a file is absent.
+
+For local review only, use `npm run notes:desk -- /path/to/note.md --preview-only`
+after building the site. This mode disables the publishing endpoint.
+
+### Category sync on beta
+
 Only non-empty notes with `publish: true` in YAML frontmatter are eligible.
 Technical notes and journal entries use separate commands:
 

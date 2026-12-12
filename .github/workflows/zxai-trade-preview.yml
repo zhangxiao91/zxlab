@@ -1,5 +1,7 @@
 name: ZXAI Trade preview
 on:
+  push:
+    branches: [site/zxai-trade]
   pull_request:
     branches: [beta]
     types: [opened, synchronize, reopened]
@@ -7,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: zxai-trade-preview-${{ github.event.pull_request.number }}
+  group: zxai-trade-preview-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -17,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           submodules: recursive
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -25,18 +27,19 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - run: npm run test:notes-publisher
       - run: node --import tsx --test sites/zxai-trade/functions.test.mjs
       - run: npm run build:zxai-trade
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: zxai-trade-${{ github.event.pull_request.head.sha }}
+          name: zxai-trade-${{ github.event.pull_request.head.sha || github.sha }}
           path: .output/zxai-trade/
           if-no-files-found: error
           retention-days: 7
 
   preview:
     needs: build
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

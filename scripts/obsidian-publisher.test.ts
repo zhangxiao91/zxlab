@@ -7,6 +7,7 @@ import test from "node:test";
 import {
   listCoverCandidates,
   parseFrontmatter,
+  prepareEdition,
   slugifyNote,
   syncObsidianNotes,
 } from "./obsidian-publisher.ts";
@@ -31,6 +32,45 @@ async function fixture(): Promise<{ root: string; repo: string; vault: string }>
   await writeFile(path.join(repo, "prompts", "note-cover-system.md"), "Quiet geometric editorial identity.");
   return { root, repo, vault };
 }
+
+test("a selected edition only includes the reviewed note, the public links and attached images", async () => {
+  const { repo, vault } = await fixture();
+  await mkdir(path.join(vault, ".obsidian"));
+  const existing = path.join(repo, "src/content/notes/post.md");
+  const post = "---\ntitle: 旧文\ndraft: false\npublishedAt: 2026-01-02\n---\n旧文";
+  await writeFile(existing, post);
+  const file = path.join(vault, "50-其他/杂谈/私人文件名.md");
+  await writeFile(path.join(vault, "未完成.md"), "---\nunclosed: [");
+  await writeFile(file, "---\nslug: public-story\nprivate: keep-out\n---\n# 公开标题\n\n正文 [[旧文]]\n\n![[私人配图.webp]]");
+  const sharp = (await import("sharp")).default;
+  const draw = (color: string) => sharp({ create: { width: 5, height: 5, channels: 3, background: color } })
+    .webp().toFile(path.join(vault, "assets/私人配图.webp"));
+  await draw("red");
+  const first = await prepareEdition(repo, file, "2026-12-13");
+  assert.equal(first.slug, "public-story");
+  assert.match(first.markdown, /\/notes\/post/);
+  assert.doesNotMatch(first.markdown, /私人|未完成|keep-out|50-其他/);
+  assert.equal(first.assets[0].repoPath, "public/assets/notes/public-story/01-image.webp");
+  await draw("green");
+  const second = await prepareEdition(repo, file, "2026-12-13");
+  assert.notEqual(first.version, second.version);
+  assert.equal(await readFile(existing, "utf8"), post);
+  assert.equal(existsSync(path.join(repo, "src/content/notes/public-story.md")), false);
+});
+
+test("a selected edition cannot expose a draft, private link or unrelated published article", async () => {
+  const { repo, vault } = await fixture();
+  const file = path.join(vault, "note.md");
+  await writeFile(path.join(repo, "src/content/notes/other.md"), "# 原文");
+  for (const content of [
+    "---\ndraft: true\n---\n正文", "---\npublish: false\n---\n正文", "私有 [[草稿|链接]]",
+    "正文 %%批注%%", "阅读 [本机](file:///tmp/draft)", "---\nslug: other\n---\n正文",
+    "<script>console.log(1)</script>", "![[附件缺失.png]]",
+  ]) {
+    await writeFile(file, content);
+    await assert.rejects(prepareEdition(repo, file, "2026-12-13"));
+  }
+});
 
 test("frontmatter and unicode slugs are deterministic", () => {
   const parsed = parseFrontmatter("---\npublish: true\ntags: [Astro]\n---\n\n# 标题\n");
