@@ -100,6 +100,9 @@ function buildSite(site) {
     write(site, join(route, "index.html"), html);
     collectAssets(html, route, assets);
   }
+  const notFound = pageHtml(readFileSync(join(dist, "404.html"), "utf8"));
+  write(site, "404.html", notFound);
+  collectAssets(notFound, "/404.html", assets);
   copyAssets(site, assets);
   for (const name of readers) {
     cpSync(join(source, "client", name + ".js"), join(site, name, "public.js"));
@@ -110,7 +113,6 @@ function buildSite(site) {
   write(site, "sitemap-0.xml", xml(`<urlset xmlns="${sitemapNamespace}">\n${entries}\n</urlset>`));
   write(site, "sitemap-index.xml", xml(`<sitemapindex xmlns="${sitemapNamespace}"><sitemap><loc>${origin}/sitemap-0.xml</loc></sitemap></sitemapindex>`));
   write(site, "robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap-index.xml\n`);
-  write(site, "404.html", '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>404</title><p>页面不存在。</p><a href="/lab/boopi-cycling/">打开 Boopi</a></html>\n');
 }
 
 mkdirSync(output, { recursive: true });
