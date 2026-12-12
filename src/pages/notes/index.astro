@@ -1,323 +1,150 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import { YuragiStaticTitle } from "../../components/yuragi/YuragiStaticTitle";
-import "../../styles/critical-visual-reset.css";
 
-const notes = (await getCollection("notes", ({ data }) => !data.draft)).sort(
-  (a, b) => (b.data.updatedAt ?? b.data.publishedAt).valueOf() - (a.data.updatedAt ?? a.data.publishedAt).valueOf(),
-);
-
-const latestNote = notes[0];
-const technicalNotes = notes.filter(({ data }) => data.category === "technical");
-const journalNotes = notes.filter(({ data }) => data.category === "journal");
-const noteChapters = [
-  {
-    id: "technical",
-    title: "Technical field notes",
-    description: "Architecture decisions, implementation trails, and lessons that survived contact with the work.",
-    notes: technicalNotes,
-    empty: "Technical notes will collect here as the work develops.",
-  },
-  {
-    id: "journal",
-    title: "Journal and digressions",
-    description: "Daily observations, unfinished thoughts, and the quieter material around the projects.",
-    notes: journalNotes,
-    empty: "The first journal entry is still finding its way onto the page.",
-  },
+const notes = (await getCollection("notes", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const [latest, ...previous] = notes;
+const labels = { journal: "随笔", technical: "技术" };
+const filters = [
+  { id: "all", title: "全部", count: previous.length },
+  ...Object.entries(labels).map(([id, title]) => ({
+    id, title, count: previous.filter(note => note.data.category === id).length,
+  })).filter(filter => filter.count > 0),
 ];
-const categoryLabels = {
-  technical: "Technical note",
-  journal: "Journal entry",
-};
-const fallbackCover = "https://picsum.photos/seed/quiet-notebook/1800/1200";
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
+const date = (note: CollectionEntry<"notes">) => note.data.publishedAt.toISOString().slice(0, 10);
+const edited = (note: CollectionEntry<"notes">) =>
+  note.data.updatedAt && note.data.updatedAt.valueOf() > note.data.publishedAt.valueOf()
+    ? note.data.updatedAt.toISOString().slice(0, 10) : null;
 ---
 
-<Layout
-  title="Notes | zxlab"
-  description="Technical notes, learning records, and observations by Zhangxiao."
->
+<Layout title="Notes | zxlab" lang="zh-CN" description="ZXLab 的技术记录和随笔。">
   <main class="notes-page">
-    <section class="notes-hero" aria-labelledby="notes-title">
-      <div class="notes-hero__glow" aria-hidden="true"></div>
-      <p class="notes-kicker">A notebook for unfinished thinking</p>
-      <div class="section-yuragi-title" aria-hidden="true">
-        <YuragiStaticTitle client:load text="NOTES" size={120} maxWidth={720} hover="outline" motionPreset="section-reveal" className="section-yuragi-title__text" />
-      </div>
-      <h1 id="notes-title">
-        Ideas become clearer
-        <span
-          class="notes-title-image"
-          role="img"
-          aria-label="Abstract paper and light detail"
-        ></span>
-        when written down.
-      </h1>
-      <p class="notes-hero__intro">
-        Technical notes, project records, and observations collected while
-        learning how systems work—and while finding better questions for them.
-      </p>
-      <div class="notes-hero__actions">
-        {
-          latestNote && (
-            <a class="notes-button notes-button--dark" href={`/notes/${latestNote.id}`}>
-              <span>Read the latest note</span><span aria-hidden="true">↗</span>
-            </a>
-          )
+    {latest && (
+      <section class="lead">
+        <div class="wrap">
+          <div class="mast">
+            <h1>Notes</h1>
+            <a href="#archive">往期文章 ↓</a>
+          </div>
+          <a class="feature" href={`/notes/${latest.id}`}>
+            {latest.data.cover && <img src={latest.data.cover} alt="" fetchpriority="high" />}
+            <div class="feature-text">
+              <p class="label">最新{labels[latest.data.category]} <time datetime={date(latest)}>{date(latest)}</time></p>
+              <h2>{latest.data.title}</h2>
+              <p class="standfirst">{latest.data.description}</p>
+              <span class="read">阅读全文 <span aria-hidden="true">↗</span></span>
+            </div>
+          </a>
+        </div>
+      </section>
+    )}
+
+    <section class="wrap shelf" id="archive" aria-labelledby="past-title">
+      <div class="shelf-head">
+        <h2 id="past-title">往期文章</h2>
+        {filters.length > 2 &&
+          <div role="group" aria-label="按分类筛选" class="filters" hidden>
+            {filters.map(filter =>
+              <button type="button" data-filter={filter.id} aria-pressed={String(filter.id === "all")}>
+                {filter.title} <span>{filter.count}</span>
+              </button>
+            )}
+          </div>
         }
-        <a class="notes-button notes-button--ghost" href="#archive">
-          <span>Browse the archive</span><span aria-hidden="true">↓</span>
+      </div>
+      {previous.map(note => (
+        <a class="entry" href={`/notes/${note.id}`} data-kind={note.data.category}>
+          <time datetime={date(note)}>{date(note)}</time>
+          <h3>{note.data.title}</h3>
+          <div class="meta">
+            {edited(note) && <span>{edited(note)} 更新</span>}
+            <span>{labels[note.data.category]}</span>
+          </div>
+          <span class="arrow" aria-hidden="true">↗</span>
         </a>
-      </div>
-
-      <div class="notes-hero__frame" data-note-image>
-        <img
-          src={latestNote?.data.cover ?? fallbackCover}
-          alt={latestNote?.data.coverAlt ?? "Abstract monochrome notebook study"}
-          fetchpriority="high"
-        />
-        <p>Writing as part of the build process.</p>
-      </div>
-    </section>
-
-    <section class="notes-archive" id="archive" aria-labelledby="archive-title">
-      <div class="notes-section-heading">
-        <p>From the notebook</p>
-        <h2 id="archive-title">Work in progress, made useful by writing.</h2>
-      </div>
-
-      <div class="notes-bento">
-        {
-          latestNote && (
-            <a
-              class="notes-feature-card"
-              href={`/notes/${latestNote.id}`}
-              style={`--note-accent: ${latestNote.data.accent ?? "#d8ff73"}`}
-            >
-              <div class="notes-feature-card__media">
-                <img
-                  src={latestNote.data.cover ?? fallbackCover}
-                  alt={latestNote.data.coverAlt ?? "Abstract note cover"}
-                  loading="lazy"
-                  data-note-image
-                />
-              </div>
-              <div class="notes-feature-card__wash" aria-hidden="true"></div>
-              <div class="notes-feature-card__content">
-                <div class="notes-feature-card__meta">
-                  <span>{categoryLabels[latestNote.data.category]}</span>
-                  <time datetime={(latestNote.data.updatedAt ?? latestNote.data.publishedAt).toISOString()}>
-                    Updated {dateFormatter.format(latestNote.data.updatedAt ?? latestNote.data.publishedAt)}
-                  </time>
-                </div>
-                <h3>{latestNote.data.title}</h3>
-                <p>{latestNote.data.description}</p>
-                <span class="notes-feature-card__arrow" aria-hidden="true">↗</span>
-              </div>
-            </a>
-          )
-        }
-
-        <article class="notes-editorial-card notes-editorial-card--purpose">
-          <p>What belongs here</p>
-          <h3>Decisions, experiments, and the useful parts of getting stuck.</h3>
-        </article>
-
-        <article class="notes-editorial-card notes-editorial-card--reading">
-          <p>Designed for reading</p>
-          <h3>Quiet typography, deliberate rhythm, and code that remains legible.</h3>
-        </article>
-      </div>
-
-      <nav class="notes-chapter-nav" aria-label="Note collections">
-        <a href="#technical">Technical field notes <span>{technicalNotes.length}</span></a>
-        <a href="#journal">Journal and digressions <span>{journalNotes.length}</span></a>
-      </nav>
-
-      <div class="notes-chapters">
-        {
-          noteChapters.map((chapter) => (
-            <section class="notes-chapter" id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
-              <header class="notes-chapter__heading">
-                <div>
-                  <h3 id={`${chapter.id}-title`}>{chapter.title}</h3>
-                  <span>{String(chapter.notes.length).padStart(2, "0")}</span>
-                </div>
-                <p>{chapter.description}</p>
-              </header>
-
-              {chapter.notes.length > 0 ? (
-                <div class="notes-list" aria-label={chapter.title}>
-                  {chapter.notes.map((note) => (
-                    <a href={`/notes/${note.id}`}>
-                      <time datetime={(note.data.updatedAt ?? note.data.publishedAt).toISOString()}>
-                        Updated {dateFormatter.format(note.data.updatedAt ?? note.data.publishedAt)}
-                      </time>
-                      <div>
-                        <h4>{note.data.title}</h4>
-                        <p>{note.data.description}</p>
-                      </div>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  ))}
-                </div>
-              ) : (
-                <p class="notes-chapter__empty">{chapter.empty}</p>
-              )}
-            </section>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="notes-marquee" aria-label="Notebook themes">
-      <div class="notes-marquee__track" aria-hidden="true">
-        <span>Building</span><i></i>
-        <span>Systems</span><i></i>
-        <span>Learning</span><i></i>
-        <span>AI infrastructure</span><i></i>
-        <span>Clear writing</span><i></i>
-        <span>Building</span><i></i>
-        <span>Systems</span><i></i>
-        <span>Learning</span><i></i>
-        <span>AI infrastructure</span><i></i>
-        <span>Clear writing</span><i></i>
-      </div>
-    </section>
-
-    <section class="notes-topics" aria-labelledby="topics-title">
-      <div class="notes-section-heading notes-section-heading--dark">
-        <p>Recurring themes</p>
-        <h2 id="topics-title">The subjects that keep reopening the notebook.</h2>
-      </div>
-
-      <div class="notes-topic-accordion">
-        <article class="notes-topic-panel notes-topic-panel--active" tabindex="0">
-          <div class="notes-topic-panel__media">
-            <img
-              src="https://picsum.photos/seed/building-process/1000/1400"
-              alt="Abstract structure representing the building process"
-              loading="lazy"
-              data-note-image
-            />
-          </div>
-          <div class="notes-topic-panel__copy">
-            <h3>Building</h3>
-            <p>Architecture choices, implementation trails, and what changes after the prototype.</p>
-          </div>
-        </article>
-
-        <article class="notes-topic-panel" tabindex="0">
-          <div class="notes-topic-panel__media">
-            <img
-              src="https://picsum.photos/seed/system-layers/1000/1400"
-              alt="Layered forms representing connected systems"
-              loading="lazy"
-              data-note-image
-            />
-          </div>
-          <div class="notes-topic-panel__copy">
-            <h3>Systems</h3>
-            <p>Evaluation, retrieval, infrastructure, and the behavior between individual parts.</p>
-          </div>
-        </article>
-
-        <article class="notes-topic-panel" tabindex="0">
-          <div class="notes-topic-panel__media">
-            <img
-              src="https://picsum.photos/seed/learning-light/1000/1400"
-              alt="Light and shadow representing an unfinished learning process"
-              loading="lazy"
-              data-note-image
-            />
-          </div>
-          <div class="notes-topic-panel__copy">
-            <h3>Learning</h3>
-            <p>Explanations that survived implementation and questions that became more precise.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="notes-reading-system" aria-labelledby="reading-system-title">
-      <div class="notes-reading-system__intro">
-        <p>The reading system</p>
-        <h2 id="reading-system-title">Long-form pages should make attention feel lighter.</h2>
-      </div>
-
-      <div class="notes-reading-stack">
-        <article class="notes-reading-card">
-          <p aria-hidden="true">A</p>
-          <div>
-            <h3>A measured line.</h3>
-            <p>Body copy stays narrow enough to scan naturally without turning the page into a thin column.</p>
-          </div>
-        </article>
-        <article class="notes-reading-card notes-reading-card--dark">
-          <p aria-hidden="true">B</p>
-          <div>
-            <h3>Visible hierarchy.</h3>
-            <p>Headings, lists, quotes, and code each have a distinct rhythm without competing with the text.</p>
-          </div>
-        </article>
-        <article class="notes-reading-card notes-reading-card--accent">
-          <p aria-hidden="true">C</p>
-          <div>
-            <h3>Useful orientation.</h3>
-            <p>A table of contents and reading progress keep a long technical note easy to navigate.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="notes-cta" aria-labelledby="notes-cta-title">
-      <p>Notes explain the reasoning. Projects show where it went.</p>
-      <h2 id="notes-cta-title">Move from the notebook back into the work.</h2>
-      <a class="notes-button notes-button--light" href="/projects">
-        <span>Explore projects</span><span aria-hidden="true">↗</span>
-      </a>
+      ))}
     </section>
   </main>
-
-  <script>
-    import gsap from "gsap";
-    import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-    gsap.registerPlugin(ScrollTrigger);
-    const notesMotion = gsap.matchMedia();
-
-    notesMotion.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".notes-hero > :not(.notes-hero__glow)", {
-        y: 46,
-        opacity: 0,
-        duration: 1.05,
-        stagger: 0.085,
-        ease: "power3.out",
-      });
-
-      const cards = gsap.utils.toArray<HTMLElement>(".notes-reading-card");
-      cards.forEach((card, index) => {
-        const nextCard = cards[index + 1];
-        if (!nextCard) return;
-
-        gsap.to(card, {
-          scale: 0.93,
-          opacity: 0.42,
-          ease: "none",
-          scrollTrigger: {
-            trigger: nextCard,
-            start: "top 80%",
-            end: "top 30%",
-            scrub: true,
-          },
-        });
-      });
-    });
-  </script>
 </Layout>
+
+<script>
+  const filters = document.querySelector<HTMLElement>(".shelf .filters");
+  if (filters) {
+    const buttons = filters.querySelectorAll<HTMLButtonElement>("button");
+    const entries = document.querySelectorAll<HTMLElement>(".shelf .entry");
+    function show(category: string) {
+      for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.filter === category));
+      for (const entry of entries) entry.hidden = category !== "all" && entry.dataset.kind !== category;
+    }
+    filters.hidden = false;
+    for (const button of buttons) button.addEventListener("click", () => show(button.dataset.filter!));
+    const target = location.hash.slice(1);
+    if (target === "technical" || target === "journal") {
+      show(target);
+      filters.scrollIntoView({ block: "center" });
+    }
+  }
+</script>
+
+<style>
+  .wrap { width: min(70rem, 100% - 2.5rem); margin: auto; }
+  .lead { background: #0a1714; color: #f8f8f1; padding: clamp(7rem, 10vw, 9rem) 0 3.5rem; }
+  .mast, .shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .mast { margin-bottom: 1.8rem; }
+  .mast h1 { font-size: clamp(3rem, 5.8vw, 5.8rem); line-height: 1; font-weight: 600; letter-spacing: -.065em; }
+  a { text-decoration: none; color: inherit; }
+  .mast a { color: #c5cfc3; font-size: .92rem; padding: 1rem 0; }
+  .mast a:hover { color: #bafb78; }
+  .feature {
+    isolation: isolate; position: relative; display: grid; align-items: center; overflow: hidden;
+    min-height: 25rem; border-radius: 1.6rem; background: #142a24; border: 1px solid #f4ffee33;
+  }
+  .feature img { position: absolute; inset: 0 0 0 auto; width: 74%; height: 100%; object-fit: cover; z-index: -2; }
+  .feature::after {
+    content: ""; position:absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, #102620 26%, #102620e8 37%, #10262000 76%);
+  }
+  .feature-text { padding: clamp(2rem, 4vw, 3.5rem); max-width: 40rem; }
+  .label, time { font-size: .85rem; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .label { color: #bafb78; display: flex; gap: 1rem; align-items: center; }
+  .label time { color: #c8d4cf; }
+  .feature h2 {
+    font-size: clamp(2rem, 3.5vw, 3.3rem); line-height: 1.2; letter-spacing: -.04em; font-weight: 600;
+    margin: 1.25rem 0; text-wrap: balance; overflow-wrap: anywhere;
+  }
+  .standfirst { max-width: 29rem; line-height: 1.8; color: #d7e1da; text-wrap: pretty; }
+  .read { display: inline-flex; gap: 1rem; align-items: center; background: #bafb78; color: #122218; border-radius: 4rem; padding: .7rem 1.2rem; margin-top: 1.8rem; font-size: .95rem; }
+  .shelf { padding: 3.5rem 0 6rem; scroll-margin-top: 5rem; }
+  .shelf h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -.04em; font-weight: 600; }
+  .shelf-head { padding-bottom: 1.5rem; border-bottom: 1px solid #202a21; }
+  .filters:not([hidden]) { display: flex; gap: .45rem; }
+  button { cursor: pointer; color: #313932; background: transparent; border: 1px solid #b8beb6; border-radius: 2rem; padding: .55rem .95rem; font: inherit; font-size: .9rem; min-height: 42px; }
+  button span { margin-left: .3rem; font-size: .8rem; }
+  button[aria-pressed=true] { background: #12231d; color: #fff; border-color: #12231d; }
+  button[aria-pressed=true] span { color: #bafb78; }
+  .entry:not([hidden]) { display: grid; grid-template-columns: 8rem 1fr auto 2rem; align-items: center; gap: 1.5rem; border-bottom: 1px solid #c6c9bd; padding: 1.9rem 0; }
+  .entry h3 { font-size: clamp(1.3rem, 2.2vw, 2rem); letter-spacing: -.035em; font-weight: 500; overflow-wrap: anywhere; }
+  .entry time, .meta { color: #525c50; font-size: .86rem; }
+  .meta { display: flex; gap: 1rem; }
+  .arrow { justify-self: end; font-size: 1.4rem; }
+  .entry:hover h3 { color: #316c4e; }
+  :is(.entry, .feature):hover :is(.arrow, .read span) { transform: translate(2px, -2px); }
+  @media (max-width: 44rem) {
+    .lead { padding-bottom: 1.5rem; }
+    .mast { margin-bottom: 1.4rem; }
+    .feature img { width: 100%; height: 14rem; object-position: center; }
+    .feature:has(img) { padding-top: 10rem; }
+    .feature::after { background: linear-gradient(180deg, transparent 5rem, #142a24 14rem); }
+    .feature-text { padding: 1.3rem; }
+    .feature h2 { font-size: clamp(1.6rem, 7.3vw, 2.2rem); }
+    .standfirst { font-size: .95rem; }
+    .shelf { padding: 2rem 0 4rem; }
+    .shelf-head { gap: 1.2rem; }
+    .entry:not([hidden]) { grid-template-columns: auto 1fr 1.4rem; gap: .75rem; padding: 1.4rem 0; }
+    .entry h3 { grid-area: 2 / 1 / 3 / 3; }
+    .entry .meta { gap: .4rem; flex-wrap: wrap; }
+    .entry .arrow { grid-area: 2 / 3; }
+    button { padding-inline: .8rem; }
+  }
+</style>
