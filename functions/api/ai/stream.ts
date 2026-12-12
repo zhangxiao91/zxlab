@@ -55,7 +55,7 @@ export async function onRequest(context: FunctionContext): Promise<Response> {
   try {
     const caller = await enforceAIAccess(context.request, context.env);
     requestId = resolveAIRequestId(context.request, caller);
-    const input = await readGenerateAIRequest(context.request);
+    const input = await readGenerateAIRequest(context.request, caller);
     enforceAITaskScope(caller, input.task, input.context?.source);
     const encoder = new TextEncoder();
     const aborter = new AbortController();

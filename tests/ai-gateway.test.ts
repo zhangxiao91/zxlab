@@ -457,6 +457,18 @@ test("empty messages and overlong content are rejected before routing", () => {
   );
 });
 
+test("only authenticated Signal editions accept a larger batch in the user message", () => {
+  const batch = { role: "user", content: "x".repeat(30_000) };
+  const edition = { task: "signal-editorial-filter", messages: [batch], context: { source: "signal-worker" } };
+  const tooLong = (error: unknown) => error instanceof AIError && error.code === "CONTEXT_TOO_LONG";
+  assert.equal(validateGenerateAIInput(edition, "signal").messages[0]?.content.length, 30_000);
+  assert.doesNotThrow(() => validateGenerateAIInput({ ...edition, task: "signal-briefing" }, "signal"));
+  assert.throws(() => validateGenerateAIInput(edition, "general"), tooLong);
+  assert.throws(() => validateGenerateAIInput({ ...edition, task: "signal-annotation-reply" }, "signal"), tooLong);
+  assert.throws(() => validateGenerateAIInput({ ...edition, messages: [{ ...batch, role: "system" }] }, "signal"), tooLong);
+  assert.throws(() => validateGenerateAIInput({ ...edition, messages: Array(4).fill(batch) }, "signal"), tooLong);
+});
+
 test("OpenAI-compatible adapter preserves the native fetch receiver", async () => {
   let receiver: unknown;
   const fetcher = async function (this: unknown): Promise<Response> {
