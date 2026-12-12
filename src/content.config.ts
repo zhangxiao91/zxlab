@@ -10,7 +10,7 @@ const notes = defineCollection({
 
 	schema: z.object({
 		title: z.string(),
-		description: z.string(),
+		description: z.string().transform(text => text.replace(/(?<=。)\s+\\[\p{Script=Han}]+$/u, "")),
 		publishedAt: z.coerce.date(),
 		updatedAt: z.coerce.date().optional(),
 		category: z.enum(["technical", "journal"]),

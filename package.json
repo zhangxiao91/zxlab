@@ -42,7 +42,7 @@
     "notes:covers:journal": "node --experimental-strip-types scripts/generate-note-covers.ts journal",
     "memory:import": "node --experimental-strip-types scripts/memory-import.ts",
     "test:memory-import": "node --test --experimental-strip-types scripts/memory-import.test.ts",
-    "test:notes-publisher": "node --test --experimental-strip-types scripts/obsidian-publisher.test.ts",
+    "test:notes-publisher": "node --test --experimental-strip-types scripts/obsidian-publisher.test.ts scripts/obsidian-markers.test.mjs",
     "test:ai": "node --test --experimental-strip-types tests/ai-gateway.test.ts",
     "test:risk": "tsx --test tests/risk-engine.test.ts tests/risk-review-api.test.ts tests/risk-holdings-parser.test.ts tests/risk-dogfooding.test.ts tests/risk-market.test.ts tests/risk-portfolio-history.test.ts tests/private-proxy.test.ts tests/private-session.test.ts tests/access-actor.test.ts",
     "test:market-agent-ui": "node --import tsx --test tests/market-agent-activity.test.ts tests/market-agent-stream.test.ts tests/market-agent-feedback.test.ts tests/market-agent-action-state.test.ts tests/market-agent-dossier-ui.test.ts tests/market-review-report.test.ts && npm run typecheck:market-agent-ui",
@@ -67,6 +67,7 @@
     "build:zxai-trade": "node --env-file=sites/zxai-trade/public.env --run build:yuzi && astro build --config scripts/zxai-trade.astro.config.mjs && node scripts/build-zxai-trade.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.3.2",
     "@astrojs/react": "^6.0.1",
     "@astrojs/sitemap": "^3.7.3",
     "@strudel/repl": "^1.3.0",

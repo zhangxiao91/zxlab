@@ -8,8 +8,6 @@ tags:
   - Web
   - Learning
 draft: false
-cover: "https://picsum.photos/seed/editorial-code-study/1800/1200"
-coverAlt: "Abstract monochrome editorial forms representing a hand-built digital workspace"
 accent: "#d8ff73"
 ---
 
