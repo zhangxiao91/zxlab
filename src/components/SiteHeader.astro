@@ -1,5 +1,6 @@
 ---
-const pathname = Astro.url.pathname;
+interface Props { pathname?: string; }
+const { pathname = Astro.url.pathname } = Astro.props;
 
 function isCurrent(href: string) {
 	return href === "/" ? pathname === "/" : pathname.startsWith(href);
