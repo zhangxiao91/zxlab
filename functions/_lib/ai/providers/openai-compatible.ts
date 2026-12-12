@@ -60,7 +60,7 @@ function providerHttpError(status: number, value: unknown): AIError {
   if (/quota|insufficient[_ ]quota|balance|credit|billing/.test(detail)) {
     return new AIError("QUOTA_EXCEEDED", { statusCode: status, fallbackAllowed: true });
   }
-  if (/model.*(unavailable|overloaded|not found)|capacity|temporarily unavailable/.test(detail)) {
+  if (status === 404 || /model.*(unavailable|overloaded|not found)|capacity|temporarily unavailable/.test(detail)) {
     return new AIError("MODEL_UNAVAILABLE", { statusCode: status, fallbackAllowed: true });
   }
   if (status === 429) return new AIError("RATE_LIMITED", { statusCode: status, retryable: true, fallbackAllowed: true });

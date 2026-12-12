@@ -338,6 +338,27 @@ test("Signal editorial filtering allows DeepSeek enough time for reasoning outpu
   assert.equal(resolveTaskPolicy({ ...input, task: "signal-briefing" }).maxOutputTokens, 12_000);
 });
 
+for (const mode of ["generate", "stream"] as const) {
+  test(`Signal ${mode} moves to the next model after an upstream 404`, async () => {
+    const calls: string[] = [];
+    const fetcher: typeof fetch = async (url) => {
+      calls.push(String(url));
+      if (calls.length === 1) return Response.json({ error: { message: "Not Found" } }, { status: 404 });
+      const content = "briefing";
+      if (mode === "generate") return Response.json({ choices: [{ message: { content } }] });
+      return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`);
+    };
+    const request = { ...input, task: "signal-briefing" };
+    const options = { candidates, fetcher };
+    const result = mode === "generate"
+      ? await generateAI(request, options)
+      : await streamAI(request, { async attempt() {}, async delta() {}, async reset() {} }, options);
+    assert.deepEqual(calls, candidates.map(({ baseUrl }) => `${baseUrl}/chat/completions`));
+    assert.equal(result.text, "briefing");
+    assert.equal(result.fallbackIndex, 1);
+  });
+}
+
 test("429 retries once, then falls back to Kimi K3", async () => {
   const adapter = new ScriptedAdapter([rateLimit(), rateLimit(), success("second")]);
   const result = await generateAI(input, { candidates, adapters: adapters(adapter), sleep: async () => {}, jitterMs: () => 0 });
