@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
+import ChatArchive from "../../components/ChatArchive.astro";
 import { YuragiStaticTitle } from "../../components/yuragi/YuragiStaticTitle";
 import referenceGraphData from "../../data/note-references.json";
 
@@ -37,6 +38,7 @@ interface Props {
 }
 
 const { note, notes } = Astro.props;
+const isArchive = note.id === "chat-archaeology";
 const { Content, headings } = await render(note);
 const noteDate = note.data.updatedAt ?? note.data.publishedAt;
 const sortedNotes = notes.filter(
@@ -82,9 +84,9 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 });
 ---
 
-<Layout title={`${note.data.title} | zxlab`} description={note.data.description}>
+<Layout title={`${note.data.title} | zxlab`} description={note.data.description} lang={isArchive ? "zh-CN" : "en"}>
   <script type="application/ld+json" set:html={articleJsonLdString} />
-  <main class="note-detail-page" style={`--note-accent: ${note.data.accent ?? "#d8ff73"}`}>
+  <main class:list={["note-detail-page", { "chat-archive": isArchive }]} style={`--note-accent: ${note.data.accent ?? "#d8ff73"}`}>
     <div class="reading-progress" aria-hidden="true">
       <span class="reading-progress__bar"></span>
     </div>
@@ -99,7 +101,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
         <div class="longform-hero__content">
           <a href="/notes">← Back to notes</a>
           <time datetime={noteDate.toISOString()}>
-            Updated {dateFormatter.format(noteDate)}
+            {note.data.updatedAt ? "Updated" : "Published"} {dateFormatter.format(noteDate)}
           </time>
           <h1 aria-label={note.data.title}>
             {yuragiNoteTitle ? (
@@ -149,6 +151,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 
         <div class="longform-body prose">
           <Content />
+          {isArchive && <ChatArchive />}
         </div>
       </div>
     </article>

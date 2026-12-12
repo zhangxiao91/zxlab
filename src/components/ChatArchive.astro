@@ -1,0 +1,207 @@
+---
+const groups = ["1 次", "2 次", "3–4 次", "5–9 次", "10 次以上"];
+---
+<template id="archive-hours">
+  <figure class="archive-figure night">
+    <figcaption>几点钟会开新聊天？</figcaption>
+    <div class="switches" aria-label="记录范围" role="group">
+      <button type="button" aria-pressed="true">全部</button>
+      <button type="button" aria-pressed="false">早期导出</button>
+      <button type="button" aria-pressed="false">近期列表</button>
+    </div>
+    <output aria-live="polite"></output>
+    <div class="hours">
+      {Array.from({length: 24}, (_, hour) => (
+        <button type="button" aria-pressed="false">
+          <span></span>
+          <small>{hour % 3 === 0 ? String(hour).padStart(2, "0") : ""}</small>
+        </button>
+      ))}
+    </div>
+    <div class="caption">北京时间 · 选一根柱子查看该小时的数量，含显式分支。</div>
+  </figure>
+</template>
+<template id="archive-turns">
+  <figure class="archive-figure">
+    <figcaption>按我发了几次消息分组</figcaption>
+    <div class="switches" role="group" aria-label="计数单位">
+      <button type="button" aria-pressed="true">数聊天框</button>
+      <button type="button" aria-pressed="false">数发言</button>
+    </div>
+    <div class="rows">
+      {groups.map(label => <div><span>{label}</span><i></i><strong></strong></div>)}
+    </div>
+    <div class="caption" aria-live="polite"></div>
+  </figure>
+</template>
+<template id="archive-pairs">
+  <figure class="archive-figure">
+    <figcaption>半小时以内，相邻的两个标题</figcaption>
+    <div class="switches" role="group" aria-label="判断标题重合的方式">
+      <button type="button" aria-pressed="true">有相同字词</button>
+      <button type="button" aria-pressed="false">属于同类</button>
+    </div>
+    <div class="rows">
+      <div><span>原顺序</span><i></i><strong></strong></div>
+      <div><span>打乱后</span><i></i><strong></strong></div>
+    </div>
+    <div class="caption" aria-live="polite"></div>
+  </figure>
+</template>
+<script>
+  function mount(name: string) {
+    const slot = document.querySelector<HTMLElement>(`[data-archive-plot="${name}"]`)!;
+    const template = document.querySelector<HTMLTemplateElement>(`#archive-${name}`)!;
+    slot.replaceChildren(template.content.cloneNode(true));
+    return slot;
+  }
+
+  function switches(root: HTMLElement, render: (index: number) => void) {
+    const options = root.querySelectorAll<HTMLButtonElement>(".switches button");
+    options.forEach((option, index) => option.addEventListener("click", () => {
+      for (const button of options) button.setAttribute("aria-pressed", String(button === option));
+      render(index);
+    }));
+    render(0);
+  }
+
+  function hoursPlot() {
+    const early = [75,20,3,0,0,0,1,1,10,50,167,182,97,131,238,249,204,161,113,215,230,253,171,103];
+    const recent = [100,4,0,0,0,0,1,0,19,56,115,75,95,164,180,202,244,189,112,181,212,197,233,179];
+    const series = [early.map((value, hour) => value + recent[hour]), early, recent];
+    const root = mount("hours");
+    const bars = root.querySelectorAll<HTMLButtonElement>(".hours button");
+    const label = root.querySelector("output")!;
+    let counts = series[0];
+    function select(hour: number) {
+      const total = counts.reduce((sum, n) => sum + n, 0);
+      label.textContent = `${String(hour).padStart(2,"0")}:00 – ${String(hour + 1).padStart(2,"0")}:00　${counts[hour]} 条 · ${(100 * counts[hour] / total).toFixed(1)}%`;
+      bars.forEach((bar, index) => bar.setAttribute("aria-pressed", String(hour === index)));
+    }
+    bars.forEach((bar, hour) => bar.addEventListener("click", () => select(hour)));
+    switches(root, (index) => {
+      counts = series[index];
+      const peak = Math.max(...counts);
+      bars.forEach((bar, hour) => {
+        bar.style.setProperty("--amount", `${counts[hour] / peak * 100}%`);
+        bar.setAttribute("aria-label", `${hour} 点，${counts[hour]} 条`);
+      });
+      select(counts.indexOf(peak));
+    });
+  }
+
+  function rows(root: HTMLElement, values: number[], denominator: number, unit: string, summary: string) {
+    root.querySelectorAll<HTMLElement>(".rows > div").forEach((row, index) => {
+      const value = values[index];
+      row.style.setProperty("--amount", `${100 * value / denominator}%`);
+      row.querySelector("strong")!.textContent = value.toLocaleString("zh-CN") + unit;
+    });
+    root.querySelector<HTMLElement>(".caption")!.textContent = summary;
+  }
+
+  if (document.querySelector("#archive-hours")) {
+    hoursPlot();
+    const turns = mount("turns");
+    switches(turns, (index) => {
+      const values = index ? [1189,1116,1676,1824,1149] : [1189,558,497,289,77];
+      const total = values.reduce((sum, n) => sum + n, 0);
+      rows(turns, values, total, index ? " 条" : " 个", index
+        ? "共 6,954 条发言。最短和最长两组只差 40 条。"
+        : "共 2,610 个聊天框。只发过一次消息的占 45.6%。");
+    });
+    const pairs = mount("pairs");
+    switches(pairs, (index) => {
+      const values = index ? [605,382.3] : [318,121.4];
+      rows(pairs, values, 650, " 对", `共 3,030 对。实际重合数是同日随机排列期望值的 ${(values[0] / values[1]).toFixed(2)} 倍。`);
+    });
+  }
+</script>
+<style>
+  :global(.chat-archive .longform-hero) {
+    min-height: min(92svh, 58rem);
+    background: #081211;
+    padding-bottom: clamp(3.5rem, 7vw, 6rem);
+  }
+  :global(.chat-archive .longform-hero__media img) {filter: none; object-position: 62% 46%;}
+  :global(.chat-archive .longform-hero__wash) {
+    background: linear-gradient(to top, #071411 1%, #071411e8 21%, #07141133 67%, transparent);
+  }
+  :global(.chat-archive .longform-hero h1) {
+    max-width: 16em;
+    font-size: clamp(2.3rem, 5vw, 4.7rem);
+    line-height: 1.22;
+    letter-spacing: -.04em;
+  }
+  :global(.chat-archive .longform-hero__content > p) {color: #e0e8df; max-width: 35em; margin-top: 1.25rem;}
+  :global(.chat-archive .longform-layout) {padding-top: clamp(3.2rem, 7vw, 6rem);}
+  :global(.chat-archive .longform-body.prose h2) {font-size: clamp(1.6rem, 3.1vw, 2.4rem); line-height: 1.3; letter-spacing: -.02em;}
+  :global(.chat-archive .longform-body.prose p) {line-height: 1.95;}
+  :global(.chat-archive .longform-body.prose h2:last-of-type ~ p) {font-size: .9rem; color: #63665c;}
+  .archive-figure {
+    --ink: #152e25;
+    --muted: #455e50;
+    --fill: #287659;
+    --pale: #a8c5b0;
+    margin: 2.5rem 0;
+    padding: clamp(1rem, 4vw, 2.25rem);
+    background: #e3ebdd;
+    color: var(--ink);
+    border-radius: 1.15rem;
+    font: 500 1rem/1.55 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .archive-figure.night {
+    --ink: #ecf7e4;
+    --muted: #b0c5ba;
+    --fill: #bafb78;
+    background: #0c211c;
+  }
+  .archive-figure figcaption {
+    color: var(--ink);
+    font-size: clamp(1.14rem, 2.3vw, 1.55rem);
+    font-weight: 600;
+    text-align: left;
+    margin: 0;
+  }
+  .caption {font-size: 0.86rem; color: var(--muted); margin-top: 1.4rem;}
+  .switches {display: flex; flex-wrap: wrap; gap: .45rem; margin: 1rem 0 1.75rem;}
+  .archive-figure button {
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    padding: 0;
+    font: inherit;
+  }
+  .archive-figure button:focus-visible {outline: 2px solid currentColor; outline-offset: 3px;}
+  .switches button {
+    font-size: .88rem;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 2rem;
+    padding: .46rem .9rem;
+    min-height: 40px;
+  }
+  .switches button[aria-pressed="true"] {background: var(--fill); color: white; border-color: var(--fill);}
+  .night .switches button[aria-pressed="true"] {color: #102418;}
+  .hours {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    height: clamp(8rem, 23vw, 12rem);
+    margin: 1.6rem 0 2.8rem;
+    background: repeating-linear-gradient(to top, #c4e9ce20 0 1px, transparent 1px 25%);
+  }
+  .hours button {position: relative; display: flex; align-items: end; justify-content: center;}
+  .hours button span {width: 76%; height: max(2px, var(--amount)); background: #74b8ab; border-radius: 3px 3px 0 0;}
+  .hours button:is([aria-pressed="true"], :hover) span {background: var(--fill);}
+  .hours small {position:absolute; top: calc(100% + 6px); color: var(--muted); font-size: .75rem;}
+  .archive-figure output {color: var(--fill); font-size: clamp(.9rem, 1.9vw, 1.2rem);}
+  .rows {display: grid; gap: .9rem;}
+  .rows > div {display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) 5rem; align-items: center; gap: .5rem; font-size: .92rem;}
+  .rows strong {color: var(--ink); text-align: right; font-weight: 600;}
+  .rows i {height: .85rem; background: linear-gradient(to right, var(--fill) var(--amount), #cbdacb var(--amount)); border-radius: 2px;}
+  .rows > div:nth-child(2):last-child i {--fill: #729c88;}
+  @media(max-width: 500px) {
+    .rows > div {grid-template-columns: 4.5rem minmax(0, 1fr) 4.2rem; font-size: .8rem;}
+    .switches button {padding: .38rem .66rem; font-size: .81rem;}
+  }
+</style>
