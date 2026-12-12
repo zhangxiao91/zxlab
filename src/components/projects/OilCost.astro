@@ -1,0 +1,113 @@
+---
+const prices = [60, 70, 80, 90, 100];
+---
+
+<div class="sim">
+  <div class="inputs">
+    <p class="caption">假设情景 · 采购 1,000 桶</p>
+    <p>预算每桶 80 美元。假设能按预算价锁定一部分采购量，其余按到期现货价结算。</p>
+    <label for="spot">到期现货价 <output id="price" for="spot">100 美元/桶</output></label>
+    <input id="spot" type="range" min="60" max="100" value="100" disabled />
+    <label for="hedge">套保比例 <output id="ratio" for="hedge">60%</output></label>
+    <input id="hedge" type="range" min="0" max="100" step="5" value="60" disabled />
+    <noscript>当前展示每桶 100 美元、套保 60% 的算例。启用 JavaScript 可调整参数。</noscript>
+  </div>
+  <div class="plot">
+    <div class="key"><span>全部现购</span><span>套保后</span></div>
+    <svg viewBox="0 0 332 199" role="img" aria-label="横轴为到期现货价，纵轴为千美元采购成本。锁价比例越高，成本线越平。">
+      {prices.map((p, i) => (
+        <g>
+          <path d={`M42 ${158-i*36}H302 M${42+i*65} 14V158`} stroke="#42483c" />
+          <text x="28" y={162-i*36}>{p}</text>
+          <text x={42+i*65} y="180">{p}</text>
+        </g>
+      ))}
+      <path d="M42 158L302 14" stroke="#eee" stroke-dasharray="5 5" stroke-width="1.5"/>
+      <line id="cost-line" x1="42" y1="114.8" x2="302" y2="57.2" stroke="currentColor" stroke-width="3"/>
+      <line id="delta" x1="302" x2="302" y1="14" y2="57.2" stroke="#fff" />
+      <circle id="cash-dot" cx="302" cy="14" r="4" fill="white"/>
+      <circle id="cost-dot" cx="302" cy="57.2" r="5" fill="currentColor"/>
+    </svg>
+    <p>横轴为美元/桶，纵轴为采购成本（千美元）</p>
+  </div>
+</div>
+
+<div class="results" aria-live="polite">
+  <div>全部现购<strong id="cash">$100,000</strong></div>
+  <div>套保后净成本<strong id="cost">$88,000</strong></div>
+  <div>相对预算<strong id="over">+$8,000</strong></div>
+</div>
+<div class="explain">
+  <p id="equation">600 桶 × $80 ＋ 400 桶 × $100 ＝ $88,000</p>
+  <p id="effect">比全部现购少付 $12,000。</p>
+  <h3>如果跌到 60 美元呢？</h3>
+  <p>仍然锁住六成，现购只需 6 万美元，套保后却要付 7.2 万。把涨跌两头放在一起看，原本相差 4 万美元的两笔采购款，现在只差 1.6 万。预算更好安排了，油价下跌时能省下的钱也少了。</p>
+  <h3>在油御里，这笔账从哪儿开始？</h3>
+  <p>先看企业要买多少油、什么时候买。假如采购量翻倍，即使每桶只多付同样的 8 美元，预算缺口也会从 8,000 美元变成 16,000 美元。风险诊断需要把市场价格和企业自己的用油量放在一起。</p>
+  <p>接着，把油价上涨、持平和下跌分别代入同一份采购计划，再对比各个方案下的净成本。对采购方来说，要回答的是两件事。最贵的时候能不能付得起？为了守住这条线，愿意放弃多少降价的好处？</p>
+  <aside>上面的算例只演示锁价比例的影响。所有价格均为假设值，套保标的与采购用油同价，未计汇率、手续费和资金成本。</aside>
+</div>
+
+<script>
+  const spot = document.querySelector<HTMLInputElement>("#spot")!;
+  const hedge = document.querySelector<HTMLInputElement>("#hedge")!;
+  const dollars = (n: number) => "$" + n.toLocaleString("en-US");
+  const put = (id: string, text: string) => { document.getElementById(id)!.textContent = text; };
+  const set = (id: string, attrs: Record<string, number>) => {
+    for (const [key, value] of Object.entries(attrs)) document.getElementById(id)!.setAttribute(key, String(value));
+  };
+  function paint() {
+    const p = Number(spot.value);
+    const locked = Number(hedge.value) * 10;
+    const net = (price: number) => 80 * locked + price * (1000 - locked);
+    const total = net(p);
+    const budgetDiff = total - 80000;
+    const saving = p * 1000 - total;
+    put("price", p + " 美元/桶");
+    put("ratio", hedge.value + "%");
+    put("cash", dollars(p * 1000));
+    put("cost", dollars(total));
+    put("over", (budgetDiff > 0 ? "+" : budgetDiff < 0 ? "−" : "") + dollars(Math.abs(budgetDiff)));
+    put("equation", locked + " 桶 × $80 ＋ " + (1000 - locked) + " 桶 × $" + p + " ＝ " + dollars(total));
+    put("effect", saving === 0 ? "两种方案的成本相同。" : "比全部现购" + (saving > 0 ? "少付 " : "多付 ") + dollars(Math.abs(saving)) + "。");
+    const x = 42 + (p - 60) * 6.5;
+    const y = (amount: number) => 158 - (amount / 1000 - 60) * 3.6;
+    set("cost-line", { y1: y(net(60)), y2: y(net(100)) });
+    set("cash-dot", { cx: x, cy: y(p * 1000) });
+    set("cost-dot", { cx: x, cy: y(total) });
+    set("delta", { x1: x, x2: x, y1: y(p * 1000), y2: y(total) });
+  }
+  for (const slider of [spot, hedge]) {
+    slider.addEventListener("input", paint);
+    slider.disabled = false;
+  }
+  paint();
+</script>
+
+<style>
+  .sim { display:grid; grid-template-columns: 4fr 5fr; background: #1c211c; color: #f5f5ef; border-radius:1rem; gap:2rem; padding:clamp(1.25rem,4vw,3rem); }
+  .inputs { align-self:center; line-height:1.7; }
+  .caption, output { color:var(--accent); }
+  .caption { margin-bottom:1rem; }
+  label, .key { display:flex; justify-content:space-between; gap:.6rem; margin-top:1.4rem; }
+  input { width:100%; margin:0; height:2.5rem; accent-color:var(--accent); cursor:pointer; }
+  .key { justify-content:center; gap:1.7rem; margin:0; font-size:.86rem; }
+  .key span::before { content:""; display:inline-block; width:1.5rem; margin-right:.5rem; border-top:2px dashed; vertical-align:middle; }
+  .key span+span::before { border-top:3px solid var(--accent); }
+  svg { color:var(--accent); margin:.6rem auto 0; width:100%; max-width:31rem; }
+  text { fill:#d1d6cd; font:11px var(--font-mono); text-anchor:middle; }
+  .plot { align-self:center; text-align:center; }
+  .plot p { font-size:.8rem; color:#c3c9bd; }
+  .results { display:grid; grid-template-columns:repeat(3,1fr); padding-block:2rem; border-bottom:1px solid #c7cbbe; }
+  strong { display:block; font-size:clamp(1.2rem,4vw,3.5rem); letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+  .explain { max-width:43rem; margin:2.5rem auto; line-height:1.9; font-size:1.08rem; }
+  h3 { margin:2.5rem 0 .6rem; font-size:1.45rem; }
+  .explain p+p { margin-top:1rem; }
+  aside { margin-top:2rem; padding-left:1rem; color:#53594e; font-size:.94rem; border-left:3px solid #91b347; }
+  #equation { font-family:var(--font-mono); font-size:.98rem; }
+  @media(max-width:48rem) { .sim { grid-template-columns:1fr; gap:1rem; } }
+  @media(max-width:35rem) {
+    .results { grid-template-columns:1fr; gap:.5rem; padding:1.25rem 0; }
+    .results div { display:flex; justify-content:space-between; align-items:center; }
+  }
+</style>

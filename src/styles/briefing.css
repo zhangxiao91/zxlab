@@ -42,7 +42,7 @@
   background:
     radial-gradient(circle at 50% 45%, rgba(19, 21, 17, 0.12), rgba(19, 21, 17, 0.86) 78%),
     linear-gradient(rgba(20, 22, 18, 0.38), rgba(20, 22, 18, 0.72)),
-    url("https://picsum.photos/seed/editorial-intelligence/1920/1080") center 48% / cover;
+    repeating-linear-gradient(120deg, #364633 0 12px, #728a64 12px 14px, #21271f 14px 26px);
   color: #f7f5ec;
 }
 

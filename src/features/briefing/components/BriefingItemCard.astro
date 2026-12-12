@@ -9,7 +9,6 @@ const lede = item.lede ?? item.summary;
 const nutGraf = item.nutGraf ?? item.whatChanged ?? item.whyItMatters;
 const implications = item.implications ?? item.whyItMatters;
 const keyFacts = item.keyFacts ?? [];
-const imageSeed = { "ai-engineering": "ai-industry-news", markets: "global-markets-news", zxlab: "digital-infrastructure-news" }[item.category];
 const categoryLabels = {
   "ai-engineering": "AI Engineering",
   markets: "Markets",
@@ -30,7 +29,7 @@ const categoryLabels = {
   <header class="signal-item__header">
     <div>
       <p>{isLead ? "主报道" : "短讯"} · {categoryLabels[item.category]}</p>
-      <h3 id={`item-${item.id}`}>{item.title}{isLead && <span class="signal-lead__micro-image" style={`--story-image: url(https://picsum.photos/seed/${imageSeed}/480/240)`} role="img" aria-label="今日主报道配图"></span>}</h3>
+      <h3 id={`item-${item.id}`}>{item.title}</h3>
     </div>
     <div class="signal-item__score" aria-label={`重要性 ${item.importance}，置信度 ${item.confidence}`}>
       <span>重要 {item.importance}</span>

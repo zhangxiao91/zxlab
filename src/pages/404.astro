@@ -1,114 +1,23 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import "../styles/showcase.css";
 ---
-
-<Layout
-	title="Page not found | zxlab"
-	description="The requested page could not be found."
->
-	<main class="error-page">
-		<section class="error-hero" aria-labelledby="error-title">
-			<div class="error-ambient" aria-hidden="true"></div>
-
-			<div class="error-hero__copy">
-				<p class="eyebrow">ERROR / 404</p>
-
-				<h1 id="error-title">
-					Page{" "}
-					<span
-						class="error-title-image"
-						role="img"
-						aria-label="Abstract broken route detail"
-					></span>{" "}
-					not found :(
-				</h1>
-
-				<p class="intro">
-					qwq The address may be incorrect, or the page may have moved
-					somewhere else.
-				</p>
-
-				<div class="error-links">
-					<a class="primary-link" href="/">Return home</a>
-					<a href="/projects">Browse projects</a>
-				</div>
-			</div>
-
-			<div class="error-orbit" aria-hidden="true">
-				<div class="error-orbit__media" data-error-image>
-					<img
-						src="https://picsum.photos/seed/lost-digital-corridor/1200/1500"
-						alt=""
-						fetchpriority="high"
-					/>
-				</div>
-				<div class="error-orbit__panel error-orbit__panel--top">404</div>
-				<div class="error-orbit__panel error-orbit__panel--bottom">zxlab</div>
-			</div>
-		</section>
-
-		<section class="error-bento" aria-label="Helpful routes">
-			<div class="error-bento__map" data-error-card>
-				<span>404</span>
-				<div class="error-bento__line" aria-hidden="true"></div>
-			</div>
-			<a href="/" data-error-card>
-				<span>Return home</span>
-				<i aria-hidden="true">↗</i>
-			</a>
-			<a href="/projects" data-error-card>
-				<span>Browse projects</span>
-				<i aria-hidden="true">↗</i>
-			</a>
-		</section>
-	</main>
-
-	<script>
-		import gsap from "gsap";
-		import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-		gsap.registerPlugin(ScrollTrigger);
-
-		const motion = gsap.matchMedia();
-
-		motion.add("(prefers-reduced-motion: no-preference)", () => {
-			gsap.from(".error-hero__copy > *, .error-orbit", {
-				y: 42,
-				opacity: 0,
-				duration: 1,
-				stagger: 0.09,
-				ease: "power3.out",
-			});
-
-			gsap.fromTo(
-				"[data-error-image]",
-				{ scale: 0.86, opacity: 0.58 },
-				{
-					scale: 1,
-					opacity: 1,
-					ease: "none",
-					scrollTrigger: {
-						trigger: ".error-hero",
-						start: "top top",
-						end: "bottom 35%",
-						scrub: 0.8,
-					},
-				},
-			);
-
-			gsap.utils.toArray<HTMLElement>("[data-error-card]").forEach((card, index) => {
-				gsap.from(card, {
-					y: 52,
-					opacity: 0,
-					duration: 0.9,
-					delay: index * 0.08,
-					ease: "power3.out",
-					scrollTrigger: {
-						trigger: card,
-						start: "top 86%",
-					},
-				});
-			});
-		});
-	</script>
+<Layout title="404 | zxlab" lang="zh-CN" description="没有找到这个页面。">
+  <main class="showcase">
+    <header class="intro">
+      <p class="caption">404 / Page not found</p>
+      <h1>走错路了。</h1>
+      <nav><a href="/">回首页</a><a href="/notes/">找文章</a><a href="/projects/">看项目</a></nav>
+    </header>
+    <div class="shelf">
+      <a class="item" href="/lab/boopi-cycling/">
+        <div class="art"><img src="/assets/lab/boopi-cycling-preview.svg" alt="骑车的 Boopi" /></div>
+        <div><h2>顺路兜个风？</h2><span class="action">跟 Boopi 出发 ↗</span></div>
+      </a>
+    </div>
+  </main>
 </Layout>
+<style>
+  nav { display:flex; gap:1.4rem; flex-wrap:wrap; color:var(--accent); }
+  .showcase .art img { object-fit:contain; }
+</style>

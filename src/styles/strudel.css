@@ -9,7 +9,7 @@
   margin: 0 .05em;
   border: .07em solid rgba(255,255,255,.82);
   border-radius: 999px;
-  background: url("https://picsum.photos/seed/trance-green-pulse/500/220") center / cover;
+  background: repeating-linear-gradient(120deg, #364633 0 12px, #728a64 12px 14px, #21271f 14px 26px);
   box-shadow: 0 0 0 1px rgba(24,25,20,.15);
   vertical-align: .08em;
   filter: grayscale(.65) contrast(1.2) saturate(.8);

@@ -21,6 +21,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 <Layout
   title="zxlab — Zhangxiao's personal lab"
   description="Projects, notes, and experiments by Zhangxiao."
+  lang="zh-CN"
   welcomeGate
 >
   <WelcomeGate slot="overlay" />
@@ -89,11 +90,11 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
     </section>
 
     <section class="home-v2-action" aria-labelledby="home-v2-action-title" data-reveal-section>
-      <p>THE LAB STAYS IN MOTION</p>
-      <h2 id="home-v2-action-title">Follow the experiments as they take shape.</h2>
+      <p>BOOPI / SVG</p>
+      <h2 id="home-v2-action-title">跟 Boopi 兜风去。</h2>
       <nav aria-label="Continue exploring zxlab">
-        <a href="/lab">Enter the lab <span aria-hidden="true">/</span></a>
-        <a href="/about">About Zhangxiao <span aria-hidden="true">/</span></a>
+        <a href="/lab/boopi-cycling/">骑车去 <span aria-hidden="true">/</span></a>
+        <a href="/about">关于我 <span aria-hidden="true">/</span></a>
       </nav>
     </section>
   </main>
@@ -150,10 +151,9 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
         menuToggle?.removeEventListener("click", toggleMenu);
         navigation?.removeEventListener("click", closeMenu);
         window.removeEventListener(welcomeFinishedEvent, revealPage);
-        window.removeEventListener("pagehide", dispose);
       };
 
-      if (reduced.matches) revealAll();
+      if (reduced.matches || !("IntersectionObserver" in window)) revealAll();
       else {
         revealObserver = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
@@ -162,6 +162,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
             revealObserver?.unobserve(entry.target);
           });
         }, { rootMargin: "0px 0px -12%", threshold: 0.08 });
+        page.classList.add("has-observer");
         sections.forEach((section) => revealObserver?.observe(section));
       }
 
@@ -174,7 +175,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
         menuToggle.addEventListener("click", toggleMenu);
         navigation.addEventListener("click", closeMenu);
       }
-      window.addEventListener("pagehide", dispose, { once: true });
+      window.addEventListener("pagehide", (event) => { if (!event.persisted) dispose(); });
       if (document.documentElement.classList.contains("welcome-pending")) {
         window.addEventListener(welcomeFinishedEvent, revealPage, { once: true });
       } else {

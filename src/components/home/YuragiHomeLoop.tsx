@@ -7,7 +7,7 @@ const HOLD_DURATION = 1650;
 
 export default function YuragiHomeLoop() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const timerRef = useRef<number | undefined>();
+  const timerRef = useRef<number | undefined>(undefined);
   const activeRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(false);
@@ -98,7 +98,7 @@ export default function YuragiHomeLoop() {
           className="home-yuragi-loop__text"
           onEnterComplete={scheduleNextWord}
         />
-      ) : null}
+      ) : !ready ? <span className="home-yuragi-loop__still">{word}</span> : null}
     </div>
   );
 }

@@ -1,231 +1,42 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import "../styles/critical-visual-reset.css";
-
-const reflections = [
-  {
-    title: "On understanding",
-    quote:
-      "I learn fastest when an idea has to survive contact with a real interface, a real user, or a real constraint.",
-  },
-  {
-    title: "On tools",
-    quote:
-      "The best tools do not remove judgment. They make room for better questions and more deliberate choices.",
-  },
-  {
-    title: "On unfinished work",
-    quote:
-      "A useful experiment can remain incomplete. What matters is whether it leaves the next decision clearer.",
-  },
-];
+import "../styles/showcase.css";
 ---
 
-<Layout
-  title="About Zhangxiao | zxlab"
-  description="Zhangxiao is a computer science student building software, studying intelligent systems, and documenting the process."
->
-  <main class="about-page">
-    <section class="about-hero" aria-labelledby="about-title">
-      <div class="about-hero__copy">
-        <p class="about-kicker">Hello, I’m Zhangxiao.</p>
-        <h1 id="about-title">A student learning through things that work.</h1>
-        <p class="about-hero__intro">
-          I study computer science at Beihang University and use software as a
-          way to investigate difficult ideas. ZXLab is the public edge of that
-          process: projects, technical notes, and experiments without a polished
-          ending yet.
-        </p>
-        <a class="about-text-link" href="/projects">See what I am building ↗</a>
-      </div>
-
-      <div class="about-portrait" data-about-image>
-        <img
-          src="https://picsum.photos/seed/quiet-studio-portrait/1200/1500"
-          alt="A quiet, monochrome studio interior"
-          fetchpriority="high"
-        />
-        <div class="about-portrait__caption">
-          <span>Computer science</span>
-          <span>Beihang University</span>
+<Layout title="About Zhangxiao | zxlab" lang="zh-CN" description="我叫 Zhangxiao，在北京航空航天大学读计算机。这里放着我的项目、笔记和浏览器实验。">
+  <main class="showcase">
+    <header class="intro">
+      <p class="caption">About / Beihang University</p>
+      <h1>Zhangxiao</h1>
+      <p class="lead">我在北京航空航天大学读计算机。这个网站从一个空的 Astro 项目开始。后来，我往里放了文章、能在浏览器里玩的小实验，还有一只骑自行车的 Boopi。</p>
+      <nav><a href="https://github.com/zhangxiao91">GitHub ↗</a><a href="/notes/building-zxlab/">第一篇建站笔记 →</a></nav>
+    </header>
+    <section class="shelf" aria-label="我的作品">
+      <a class="item" href="/notes/chat-archaeology/">
+        <div class="art"><img src="/assets/notes/chat-archaeology.webp" alt="不同时段的新聊天数量" /></div>
+        <div>
+          <p class="caption">Notes / 2026.12.13</p>
+          <h2>我问过多少个问题？</h2>
+          <p>整理 ChatGPT 记录的时候，我找到了 5,232 个聊天框。可同一道题，我可能开了三个窗口，每个问了一遍。</p>
+          <span class="action">读数字考古 ↗</span>
         </div>
-      </div>
-    </section>
-
-    <section class="about-context" aria-labelledby="context-title">
-      <div class="about-section-heading">
-        <p>The short version</p>
-        <h2 id="context-title">Curious about the systems beneath the surface.</h2>
-      </div>
-
-      <div class="about-bento">
-        <article class="about-bento__story">
-          <p>
-            I am drawn to work where abstraction meets consequence: evaluating
-            an AI system, making infrastructure reliable, or finding the small
-            algorithmic idea that changes the shape of a problem.
-          </p>
-          <p>
-            The common thread is a desire to understand—not only how something
-            behaves, but why it was built that way and what would make it better.
-          </p>
-        </article>
-
-        <article class="about-bento__tile about-bento__tile--image" data-about-image>
-          <img
-            src="https://picsum.photos/seed/structural-research/900/700"
-            alt="Abstract architectural structure"
-            loading="lazy"
-          />
-        </article>
-
-        <article class="about-bento__tile about-bento__tile--now">
-          <p>Right now</p>
-          <h3>AI evaluation, retrieval systems, and reliable software.</h3>
-        </article>
-      </div>
-    </section>
-
-    <section class="interest-marquee" aria-label="Areas of interest">
-      <div class="interest-marquee__track" aria-hidden="true">
-        <span>AI Evaluation</span><i></i>
-        <span>Infrastructure</span><i></i>
-        <span>Algorithms</span><i></i>
-        <span>Retrieval</span><i></i>
-        <span>Interface Craft</span><i></i>
-        <span>Clear Writing</span><i></i>
-      </div>
-    </section>
-
-    <section class="about-principles" aria-labelledby="principles-title">
-      <div class="about-principles__heading">
-        <p>A working philosophy</p>
-        <h2 id="principles-title">How I try to approach the work.</h2>
-      </div>
-
-      <div class="about-principles__list">
-        <article class="principle-row">
-          <span aria-hidden="true">A</span>
-          <div>
-            <h3>Build before simplifying.</h3>
-            <p>
-              A clean abstraction means more after I have felt the complexity it
-              hides. The first pass is for contact with the real system.
-            </p>
-          </div>
-        </article>
-
-        <article class="principle-row">
-          <span aria-hidden="true">B</span>
-          <div>
-            <h3>Use tools to extend judgment.</h3>
-            <p>
-              Automation should increase the quality of attention, not make
-              decisions invisible. I want to know where my choices still matter.
-            </p>
-          </div>
-        </article>
-
-        <article class="principle-row">
-          <span aria-hidden="true">C</span>
-          <div>
-            <h3>Write the trail down.</h3>
-            <p>
-              Clear writing exposes fuzzy thinking. Notes turn temporary insight
-              into material that can be questioned, reused, and improved.
-            </p>
-          </div>
-        </article>
-
-        <article class="principle-row principle-row--image" data-about-image>
-          <img
-            src="https://picsum.photos/seed/process-material/1400/900"
-            alt="Layered material suggesting an iterative process"
-            loading="lazy"
-          />
-        </article>
-      </div>
-    </section>
-
-    <section class="reflection-section" aria-labelledby="reflection-title">
-      <div class="about-section-heading about-section-heading--reflection">
-        <p>Notes to self</p>
-        <h2 id="reflection-title">Ideas I keep returning to.</h2>
-      </div>
-
-      <div class="reflection-carousel">
-        <div class="reflection-carousel__track">
-          {
-            reflections.map((reflection) => (
-              <article class="reflection-slide">
-                <div class="reflection-slide__artifacts" aria-hidden="true">
-                  <img src="https://picsum.photos/seed/paper-detail/180/180" alt="" loading="lazy" />
-                  <img src="https://picsum.photos/seed/code-light/180/180" alt="" loading="lazy" />
-                  <img src="https://picsum.photos/seed/metal-study/180/180" alt="" loading="lazy" />
-                </div>
-                <p>{reflection.quote}</p>
-                <h3>{reflection.title}</h3>
-              </article>
-            ))
-          }
+      </a>
+      <a class="item" href="/lab/boopi-cycling/">
+        <div class="art"><img src="/assets/lab/boopi-cycling-preview.svg" alt="Boopi 骑着绿色自行车" loading="lazy" /></div>
+        <div>
+          <p class="caption">Lab / SVG</p>
+          <h2>Boopi 骑得有多快？</h2>
+          <p>拖动滑块，看看脚踏板、膝盖和车轮怎么一起动。还有个车铃，记得按一下。</p>
+          <span class="action">兜风去 ↗</span>
         </div>
-
-        <div class="reflection-carousel__controls">
-          <button type="button" data-reflection-direction="-1" aria-label="Previous reflection">←</button>
-          <button type="button" data-reflection-direction="1" aria-label="Next reflection">→</button>
-        </div>
-      </div>
+      </a>
     </section>
-
-    <section class="about-cta" aria-labelledby="about-cta-title">
-      <div data-about-image class="about-cta__image">
-        <img
-          src="https://picsum.photos/seed/open-horizon/1800/1100"
-          alt="An open landscape representing unfinished exploration"
-          loading="lazy"
-        />
-      </div>
-      <div class="about-cta__wash" aria-hidden="true"></div>
-      <div class="about-cta__content">
-        <p>ZXLab stays deliberately unfinished.</p>
-        <h2 id="about-cta-title">The next idea is already becoming a project.</h2>
-        <div class="about-cta__actions">
-          <a class="about-button about-button--light" href="/projects">
-            <span>Explore projects</span><span aria-hidden="true">↗</span>
-          </a>
-          <a class="about-button about-button--glass" href="/notes">
-            <span>Read the notes</span><span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </div>
-    </section>
+    <nav class="tail"><a href="/projects/">浏览项目 →</a><a href="/?replay-welcome=1">重播首页开场动画 ↗</a></nav>
   </main>
-
-  <script>
-    import gsap from "gsap";
-
-    const aboutMotion = gsap.matchMedia();
-
-    aboutMotion.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".about-hero__copy > *", {
-        y: 44,
-        opacity: 0,
-        duration: 1.05,
-        stagger: 0.09,
-        ease: "power3.out",
-      });
-
-    });
-
-    const reflectionTrack = document.querySelector<HTMLElement>(".reflection-carousel__track");
-    document.querySelectorAll<HTMLButtonElement>("[data-reflection-direction]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const direction = Number(button.dataset.reflectionDirection);
-        reflectionTrack?.scrollBy({
-          left: direction * reflectionTrack.clientWidth * 0.86,
-          behavior: "smooth",
-        });
-      });
-    });
-  </script>
 </Layout>
+
+<style>
+  .intro nav { display:flex; flex-wrap:wrap; gap:1.5rem; margin-top:1.8rem; color:var(--accent); font-size:1rem; }
+  .showcase .item h2 { font-size:clamp(1.5rem,3vw,2.45rem); }
+  .item:last-child img { object-fit:contain; }
+</style>

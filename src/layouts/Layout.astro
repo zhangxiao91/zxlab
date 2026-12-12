@@ -51,7 +51,6 @@ const canonicalURL = new URL(publicPath, Astro.site);
           is:inline
           define:vars={{
             enabled: welcomeGateConfig.enabled,
-            storageKey: welcomeGateConfig.storageKey,
             replayQueryKey: welcomeGateConfig.replayQueryKey,
             failsafeDuration: welcomeGateConfig.failsafeDuration,
           }}
@@ -67,14 +66,7 @@ const canonicalURL = new URL(publicPath, Astro.site);
               window.history.replaceState(window.history.state, "", cleanUrl);
             }
 
-            let hasSeenWelcome = false;
-            try {
-              hasSeenWelcome = window.sessionStorage.getItem(storageKey) === "1";
-            } catch {}
-
-            const shouldShow = enabled && (forceReplay || !hasSeenWelcome);
-
-            if (!shouldShow) return;
+            if (!enabled || !forceReplay) return;
 
             html.classList.add("welcome-pending");
             window.__zxWelcomeFailsafe = window.setTimeout(() => {

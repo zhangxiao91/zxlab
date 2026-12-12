@@ -50,7 +50,7 @@
   margin: 0 0.08em 0.05em 0.12em;
   border: 0.07em solid rgba(255, 255, 255, 0.8);
   border-radius: 999px;
-  background: url("https://picsum.photos/seed/lab-light-fragment/500/220") center / cover;
+  background: repeating-linear-gradient(120deg, #364633 0 12px, #728a64 12px 14px, #21271f 14px 26px);
   box-shadow: 0 0 0 1px rgba(24, 25, 20, 0.15);
   vertical-align: 0.08em;
   filter: grayscale(1) contrast(1.2);
@@ -570,7 +570,7 @@
   border-radius: 999px;
   background:
     linear-gradient(90deg, rgba(18, 19, 15, 0.08), rgba(18, 19, 15, 0.5)),
-    url("https://picsum.photos/seed/student-digital-desk/640/240") center / cover;
+    repeating-linear-gradient(120deg, #364633 0 12px, #728a64 12px 14px, #21271f 14px 26px);
   box-shadow: inset 0 0 0 1px rgba(24, 25, 20, 0.14);
   filter: grayscale(1) contrast(1.2);
   vertical-align: 0.04em;
@@ -1598,7 +1598,7 @@
   margin: 0 0.07em 0.06em 0.08em;
   border: 0.07em solid rgba(255, 255, 255, 0.82);
   border-radius: 999px;
-  background: url("https://picsum.photos/seed/digital-skill-console/520/240") center / cover;
+  background: repeating-linear-gradient(120deg, #364633 0 12px, #728a64 12px 14px, #21271f 14px 26px);
   box-shadow: 0 0 0 1px rgba(24, 25, 20, 0.13);
   vertical-align: 0.08em;
   filter: grayscale(1) contrast(1.18);
@@ -1687,7 +1687,7 @@
   border-radius: calc(2.4rem - 0.5rem);
   background:
     linear-gradient(to top, rgba(8, 9, 7, 0.84), rgba(8, 9, 7, 0.18)),
-    url("https://picsum.photos/seed/student-digital-workbench/1200/1500") center / cover;
+    repeating-linear-gradient(120deg, #364633 0 12px, #728a64 12px 14px, #21271f 14px 26px);
   content: "";
   filter: grayscale(1) contrast(1.16);
 }
@@ -2241,7 +2241,7 @@
   border-radius: calc(2.4rem - 0.5rem);
   background:
     linear-gradient(to top, rgba(8, 9, 7, 0.84), rgba(8, 9, 7, 0.16)),
-    url("https://picsum.photos/seed/computer-route-workbench/1200/1500") center / cover;
+    repeating-linear-gradient(120deg, #364633 0 12px, #728a64 12px 14px, #21271f 14px 26px);
   content: "";
   filter: grayscale(1) contrast(1.16);
 }
@@ -2850,7 +2850,7 @@
   border-radius: 999px;
   background:
     linear-gradient(90deg, rgba(12, 13, 10, 0.16), rgba(12, 13, 10, 0)),
-    url("https://picsum.photos/seed/software-store-interface/640/240") center / cover;
+    repeating-linear-gradient(120deg, #364633 0 12px, #728a64 12px 14px, #21271f 14px 26px);
   box-shadow:
     inset 0 0 0 1px rgba(24, 25, 20, 0.12),
     0 0.14em 0.4em rgba(24, 25, 20, 0.12);

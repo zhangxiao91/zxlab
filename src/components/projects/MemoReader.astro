@@ -1,0 +1,77 @@
+---
+import { getEntry } from "astro:content";
+
+const article = await getEntry("notes", "chat-archaeology");
+if (!article || article.data.draft) throw new Error("Long-memo requires a published source.");
+const paragraphs = (article.body ?? "").split(/\r?\n\s*\r?\n/).map(p => p.trim())
+  .filter(p => p && !/^[#<]/.test(p));
+const samples = ["669", "2,610", "3,030"].map(term => {
+  const pos = paragraphs.findIndex(p => p.includes(term));
+  if (pos < 0 || !paragraphs[pos + 1]) throw new Error("Check the Long-memo excerpt for " + term);
+  return { term, parts: paragraphs[pos].split(term), next: paragraphs[pos + 1] };
+});
+---
+
+<div class="reader">
+  <div class="tools">
+    <p class="caption">段落检索 / 选择关键词</p>
+    <div class="terms">
+      {samples.map(({term}, i) => <button disabled type="button" aria-pressed={i === 0}>{term}</button>)}
+    </div>
+    <label><input disabled type="checkbox" id="expand" /> 连同下一段一起读</label>
+  </div>
+  <div aria-live="polite">
+    {samples.map(({term, parts, next}, i) => (
+      <article hidden={i !== 0}>
+        <p class="caption">命中段落</p>
+        <p>{parts.map((part, n) => <Fragment>{n > 0 && <mark>{term}</mark>}{part}</Fragment>)}</p>
+        <div class="neighbor" hidden>
+          <p class="caption">下一段</p>
+          <p>{next}</p>
+        </div>
+      </article>
+    ))}
+    <noscript><p>{samples[0].next}</p></noscript>
+  </div>
+</div>
+<div class="reading">
+  <p>十月和十一月的总数打了平手。再多读一段，才知道数学和概率从 64 条增至 108 条，音乐、游戏和影像从 42 条降到 18 条。要回答「这两个月聊的东西差不多吗」，最有用的那段恰好没有写 669。</p>
+  <h3>多带一段就够了吗？</h3>
+  <p>换成 3,030 试试。下一段提出了一个疑问，却没给出打乱顺序后的结果。按段落扩展很便宜，也容易在答案出现之前停住。</p>
+  <p>这个例子在构建时按空行切分文章，跳过标题和图表，取每个数字第一次出现的段落。页面只切换摘录，没有调用向量检索或语言模型。</p>
+  <a class="action" href="/notes/chat-archaeology/">回到原文看结果 ↗</a>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".terms button");
+  const excerpts = document.querySelectorAll<HTMLElement>(".reader article");
+  const expand = document.querySelector<HTMLInputElement>("#expand")!;
+  buttons.forEach((button, i) => {
+    button.disabled = false;
+    button.addEventListener("click", () => {
+      buttons.forEach((item, j) => item.setAttribute("aria-pressed", String(i === j)));
+      excerpts.forEach((item, j) => item.hidden = i !== j);
+    });
+  });
+  expand.disabled = false;
+  const showContext = () => document.querySelectorAll<HTMLElement>(".neighbor").forEach(el => el.hidden = !expand.checked);
+  expand.addEventListener("change", showContext);
+  showContext();
+</script>
+
+<style>
+  .reader { background:#1c2031; color:#f5f5ef; display:grid; grid-template-columns:auto 1fr; gap:clamp(2rem,5vw,5rem); border-radius:1rem; padding:clamp(1.25rem,4vw,3.2rem); }
+  .caption { color:var(--accent); margin-bottom:.75rem; }
+  .terms { display:flex; gap:.4rem; flex-wrap:wrap; }
+  button { border:1px solid #727c99; color:#eef0fb; background:none; border-radius:.4rem; padding:.6rem .8rem; font-family:var(--font-mono); cursor:pointer; min-height:44px; }
+  button[aria-pressed=true], mark { color:#171d34; background:var(--accent); }
+  label { display:flex; align-items:center; gap:.5rem; min-height:44px; margin-top:.75rem; cursor:pointer; }
+  input { width:1.25rem; height:1.25rem; accent-color:var(--accent); margin:0; }
+  mark { padding:.06em .15em; }
+  .neighbor { border-top:1px solid #52596c; margin-top:1.4rem; padding-top:1.4rem; }
+  article, .reading { font-size:clamp(1rem,1.5vw,1.15rem); line-height:1.9; }
+  .reading { max-width:40em; margin:3rem auto; }
+  h3 { margin:2rem 0 .5rem; font-size:1.45rem; }
+  .reading p+p { margin-top:1rem; }
+  @media(max-width:48rem) { .reader { grid-template-columns:1fr; gap:1rem; } button { padding:.4rem .6rem; } }
+</style>
