@@ -102,9 +102,18 @@ Runtime probes these protected adapters once per minute:
 
 All adapters require the same encrypted `ZX_RUNTIME_SERVICE_TOKEN`. The token
 must never have a `PUBLIC_` prefix or enter an Astro browser bundle. Runtime
-stores probe samples and incident history in `zx-runtime` D1, marks snapshots
+stores probe samples and incident history in the `zx-runtime-v2` D1 database, marks snapshots
 stale after three minutes, opens incidents after two consecutive failures, and
 resolves them after two consecutive successes.
+
+Each service keeps its latest complete public detail (including devices and usage).
+The 30-day sample history keeps each observation's status, version, latency,
+error, and checks. Existing samples can still supply their original public
+detail until they expire. Cleanup runs in small batches every ten minutes and
+keeps the latest sample for a service even when that service stops reporting.
+Resolved incidents and activities have a 180-day retention period. Open
+incidents remain available until resolved. The public GET is read-only and
+returns an unknown status until the first scheduled or manual observation.
 
 The four public modules are Runtime, Memory, Agents, and Usage. Module failures
 are independent: one unavailable source cannot erase valid data from the other
@@ -126,7 +135,7 @@ idempotently backfills legacy entries and candidates; old tables remain
 read-only during the rollback window.
 
 For rollout, export the Signal D1 database before applying `0005`, then migrate
-`zx-runtime` and deploy in this order: Signal, zxtoolkit, risk market, Runtime,
+`zx-runtime-v2` and deploy in this order: Signal, zxtoolkit, risk market, Runtime,
 Pages. Rollback restores the previous Worker versions and keeps the legacy
 tables intact; do not reverse-delete the unified tables until the retained data
 has been audited.

@@ -30,8 +30,11 @@ function publicDevices(...sources: unknown[]) {
   });
 }
 
-export async function publicSnapshot(repository: RuntimeRepository): Promise<RuntimePublicSnapshot> {
-  const rows = await repository.latestRows();
+export async function publicSnapshot(
+  repository: RuntimeRepository,
+  latestRows?: Awaited<ReturnType<RuntimeRepository["latestRows"]>>,
+): Promise<RuntimePublicSnapshot> {
+  const rows = latestRows ?? await repository.latestRows();
   const now = new Date();
   const stale = rows.length === 0 || rows.some((row) => now.getTime() - Date.parse(row.observed_at) > 180_000);
   const byId = new Map(rows.map((row) => [row.service_id, row]));
