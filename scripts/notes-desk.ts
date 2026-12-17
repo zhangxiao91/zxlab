@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { blogOrigin } from "../sites/zxai-trade/blog/urls.mjs";
 import { prepareEdition } from "./obsidian-publisher.ts";
 
 const exec = promisify(execFile);
@@ -130,7 +131,7 @@ async function publish(version: string) {
   }
   message = "发布正式站";
   await deploy("main");
-  await verifyPage("https://zxai.trade" + route, edition);
+  await verifyPage(blogOrigin + route, edition);
   published = true;
   message = "已发布并核对正式页面";
 }
@@ -168,7 +169,8 @@ const server = createServer(async (req, res) => {
       res.setHeader("Set-Cookie", "zxnote_" + session + "=1; HttpOnly; SameSite=Strict; Path=/");
       res.setHeader("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'");
       res.setHeader("Content-Type", mime[".html"]);
-      res.end(await readFile(path.join(root, "scripts/notes-desk.html")));
+      res.end((await readFile(path.join(root, "scripts/notes-desk.html"), "utf8"))
+        .replaceAll("__BLOG_HOST__", new URL(blogOrigin).host));
     } else if (route === "/" + session + "/state") {
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify({ message, busy, published, previewOnly, version: current?.version, slug: current?.slug, title: current?.title }));

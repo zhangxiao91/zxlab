@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
+import { blogOrigin } from "../sites/zxai-trade/blog/urls.mjs";
 import base from "../astro.config.mjs";
 
 // Astro also prerenders the original Signal route, which is never published on
@@ -25,6 +26,6 @@ const publicReaders = {
 
 export default defineConfig({
   ...base,
-  site: "https://zxai.trade",
+  site: blogOrigin,
   integrations: [...base.integrations, publicReaders],
 });

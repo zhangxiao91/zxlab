@@ -1,0 +1,17 @@
+{
+  "name": "zxai-blog",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-07-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "zxai.dev", "custom_domain": true }],
+  "vars": { "PAGES_ORIGIN": "https://zxai-trade.pages.dev" },
+  "env": {
+    "preview": {
+      "workers_dev": true,
+      "preview_urls": false,
+      "routes": [],
+      "vars": { "PAGES_ORIGIN": "https://blog-preview.zxai-trade.pages.dev" }
+    }
+  }
+}

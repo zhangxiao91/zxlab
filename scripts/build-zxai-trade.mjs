@@ -1,3 +1,4 @@
+import { blogOrigin, serviceOrigin, isBlogPath } from "../sites/zxai-trade/blog/urls.mjs";
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
@@ -7,7 +8,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = join(root, "dist");
 const source = join(root, "sites/zxai-trade");
 const output = join(root, ".output/zxai-trade");
-const origin = "https://zxai.trade";
+const origin = serviceOrigin;
 const beta = "https://beta.zxlab.pages.dev";
 const readers = ["briefing", "status"];
 const aliases = ["/lab/yuzhi/", "/lab/yuzhi/game/"];
@@ -31,22 +32,37 @@ const routes = new Set([...pages, ...aliases, game]);
 
 // Absolute links can deliberately open the private Signal edition on beta.
 // Only local page links are relocated. Preserve search params and fragments.
-function destination(href) {
+function originFor(path) {
+  return isBlogPath(path) ? blogOrigin : serviceOrigin;
+}
+
+function destination(href, current) {
+  for (const base of [blogOrigin, serviceOrigin, "https://zx-dx.xyz"]) {
+    if (href.startsWith(base + "/")) {
+      href = href.slice(base.length);
+      break;
+    }
+  }
   if (!href.startsWith("/") || href.startsWith("//")) return href;
   const url = new URL(href, origin);
   const path = decodeURIComponent(url.pathname).replace(/\/index\.html$/, "/");
   const route = path.endsWith("/") ? path : path + "/";
-  if (routes.has(route)) return route + url.search + url.hash;
+  if (routes.has(route)) {
+    const target = originFor(route);
+    return (target === current ? "" : target) + route + url.search + url.hash;
+  }
+  if (path.startsWith("/api/") && current === blogOrigin) return serviceOrigin + href;
   if (path.startsWith("/api/") || /\.[a-z\d]+$/i.test(path)) return href;
   return beta + href;
 }
 
-function pageHtml(html) {
+function pageHtml(html, route) {
+  const current = originFor(route);
   return html
     .replace(/<a\b[^>]*>/gi, (tag) =>
       tag.replace(/\bhref=(["'])([^"']*)\1/i, (_, quote, href) =>
-        `href=${quote}${destination(href)}${quote}`))
-    .replace(/(<(?:link\b[^>]*\brel="canonical"[^>]*\bhref|meta\b[^>]*\bproperty="og:url"[^>]*\bcontent)=")https:\/\/zx-dx\.xyz(?=[/"])/g, "$1" + origin);
+        `href=${quote}${destination(href, current)}${quote}`))
+    .replace(/(<(?:link\b[^>]*\brel="canonical"[^>]*\bhref|meta\b[^>]*\bproperty="og:url"[^>]*\bcontent)=")https:\/\/[^/"]+(?=[/"])/g, "$1" + current);
 }
 
 function write(site, name, contents) {
@@ -96,11 +112,11 @@ function buildSite(site) {
   for (const route of [...pages, ...aliases]) {
     const reader = readers.find((name) => route === `/${name}/`);
     const page = join(dist, reader ? `_trade/${reader}` : route, "index.html");
-    const html = pageHtml(readFileSync(page, "utf8"));
+    const html = pageHtml(readFileSync(page, "utf8"), route);
     write(site, join(route, "index.html"), html);
     collectAssets(html, route, assets);
   }
-  const notFound = pageHtml(readFileSync(join(dist, "404.html"), "utf8"));
+  const notFound = pageHtml(readFileSync(join(dist, "404.html"), "utf8"), "/404.html");
   write(site, "404.html", notFound);
   collectAssets(notFound, "/404.html", assets);
   copyAssets(site, assets);
@@ -109,10 +125,14 @@ function buildSite(site) {
   }
   cpSync(join(dist, game), join(site, game), { recursive: true });
   for (const file of ["favicon.svg", "favicon.ico"]) cpSync(join(dist, file), join(site, file));
-  const entries = pages.map((route) => `  <url><loc>${xmlLocation(new URL(route, origin).href)}</loc></url>`).join("\n");
-  write(site, "sitemap-0.xml", xml(`<urlset xmlns="${sitemapNamespace}">\n${entries}\n</urlset>`));
-  write(site, "sitemap-index.xml", xml(`<sitemapindex xmlns="${sitemapNamespace}"><sitemap><loc>${origin}/sitemap-0.xml</loc></sitemap></sitemapindex>`));
-  write(site, "robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap-index.xml\n`);
+  for (const base of [blogOrigin, serviceOrigin]) {
+    const prefix = base === blogOrigin ? "blog-" : "";
+    const entries = pages.filter(route => originFor(route) === base)
+      .map(route => `  <url><loc>${xmlLocation(new URL(route, base).href)}</loc></url>`).join("\n");
+    write(site, prefix + "sitemap-0.xml", xml(`<urlset xmlns="${sitemapNamespace}">\n${entries}\n</urlset>`));
+    write(site, prefix + "sitemap-index.xml", xml(`<sitemapindex xmlns="${sitemapNamespace}"><sitemap><loc>${base}/sitemap-0.xml</loc></sitemap></sitemapindex>`));
+    write(site, prefix + "robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap-index.xml\n`);
+  }
 }
 
 mkdirSync(output, { recursive: true });

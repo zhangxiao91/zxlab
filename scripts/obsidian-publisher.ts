@@ -1,3 +1,4 @@
+import { blogOrigin } from "../sites/zxai-trade/blog/urls.mjs";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import {
@@ -143,7 +144,6 @@ interface TransformResult {
 const JOURNAL_DIRECTORY = "50-其他/杂谈";
 const SKIPPED_DIRECTORIES = new Set([".git", ".obsidian", "templates"]);
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif"]);
-const SITE_URL = "https://zx-dx.xyz";
 
 function normalizeRelative(value: string): string {
   return value.split(path.sep).join("/").replace(/^\.\//, "");
@@ -349,7 +349,7 @@ function isHttpUrl(value: string): boolean {
 }
 
 function canonicalNoteUrl(slug: string, fragment?: string): string {
-  return `${SITE_URL}/notes/${encodeURIComponent(slug)}${fragment ? `#${fragment}` : ""}`;
+  return `${blogOrigin}/notes/${encodeURIComponent(slug)}/${fragment ? `#${fragment}` : ""}`;
 }
 
 function relativeNoteUrl(slug: string, fragment?: string): string {

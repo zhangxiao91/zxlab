@@ -144,7 +144,7 @@ collections.
 In a dedicated checkout of `site/zxai-trade`, open `发布笔记.command` and
 choose a Markdown file. Save edits in Obsidian to refresh the local preview.
 Review the title, URL, images and body, then choose **发布这个版本** to
-commit that edition, verify a Pages preview and publish it to `zxai.trade`.
+commit that edition, verify a Pages preview and publish it to `zxai.dev`.
 The launcher uses Node 24, GitHub push access and an existing Wrangler login.
 Closing the preview leaves the original vault untouched.
 
@@ -203,7 +203,13 @@ generation run. Generated previews stay in the ignored `.note-cover-cache/`
 directory for review. The matching publish command accepts reviewed previews
 only when passed `--accept-covers`; the Obsidian vault remains read-only.
 
-## zxai.trade previews
+## Public site previews
+
+The Pages project `zxai-trade` serves both sites. The Worker in
+`sites/zxai-trade/blog/` reads public pages and assets from the production
+Pages deployment for `zxai.dev`. Notes publish with a single Pages deploy.
+`zxai.trade` redirects the blog routes and keeps Lab, trading, briefing,
+status and the API on their original host.
 
 From a clean checkout with the Node version in `.node-version`, run:
 

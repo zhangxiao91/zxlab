@@ -48,7 +48,7 @@
         const state = await (await fetch("state")).json();
         slug = state.slug;
         document.querySelector("#title").textContent = state.title || "本机预览";
-        const link = slug ? "zxai.trade/notes/" + slug + "/" : "";
+        const link = slug ? "__BLOG_HOST__/notes/" + slug + "/" : "";
         document.querySelector("#status").textContent = [state.message,link].filter(Boolean).join(" · ");
         if (version !== state.version) {
           version = state.version;
@@ -70,7 +70,7 @@
       setTimeout(poll, 1000);
     }
     publish.onclick = async () => {
-      if (!version || !confirm("将预览中的正文及图片公开提交到 GitHub 并发布到 zxai.trade/notes/" + slug + "/ ？")) return;
+      if (!version || !confirm("将预览中的正文及图片公开提交到 GitHub 并发布到 __BLOG_HOST__/notes/" + slug + "/？")) return;
       sending = true;
       publish.disabled = true;
       error.textContent = "";
