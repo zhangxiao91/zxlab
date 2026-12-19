@@ -216,7 +216,7 @@ export default function App() {
   return (
     <main className="app-shell overflow-x-hidden w-full max-w-full">
       <header className="nav" data-enter>
-        <a className="back-link" href="https://zx-dx.xyz/lab"><ArrowLeft size={15} /> zxlab</a>
+        <a className="back-link" href="https://zxai.dev/lab/"><ArrowLeft size={15} /> zxlab</a>
         <span className="brand"><span className="brand-mark">z</span><span>zxtoolkit</span></span>
         <button className="icon-button" aria-label="更多设置"><MoreHorizontal size={20} /></button>
       </header>

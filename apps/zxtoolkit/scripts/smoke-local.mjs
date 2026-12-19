@@ -106,7 +106,7 @@ ensure(repeatedTextDrop.item.id === textDrop.item.id, "idempotent text retry cre
 const urlDrop = await request("/api/drops", {
   method: "POST",
   headers: jsonAuth(desktop),
-  body: JSON.stringify({ receiverDeviceId: mobile.device.id, payload: { type: "url", url: "https://zx-dx.xyz/lab", title: "zxlab" } })
+  body: JSON.stringify({ receiverDeviceId: mobile.device.id, payload: { type: "url", url: "https://zxai.dev/lab/", title: "zxlab" } })
 });
 ensure(urlDrop.item.payload.type === "url", "URL drop was not created");
 const unsafeUrl = await fetch(`${baseUrl}/api/drops`, {

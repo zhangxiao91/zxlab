@@ -4,7 +4,7 @@ import { onRequest as briefing } from "./functions/api/briefings/latest.js";
 import { onRequest as status } from "./functions/api/public/status.js";
 import { forwardTradeRequest } from "./lib/trading-relay.ts";
 
-const origin = "https://zxai.trade";
+const origin = "https://zxai.dev";
 function context(path, init = {}, env = {}) {
   return { request: new Request(origin + path, init), env };
 }

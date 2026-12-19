@@ -205,11 +205,18 @@ only when passed `--accept-covers`; the Obsidian vault remains read-only.
 
 ## Public site previews
 
-The Pages project `zxai-trade` serves both sites. The Worker in
-`sites/zxai-trade/blog/` reads public pages and assets from the production
-Pages deployment for `zxai.dev`. Notes publish with a single Pages deploy.
-`zxai.trade` redirects the blog routes and keeps Lab, trading, briefing,
-status and the API on their original host.
+The `zxai-blog` Worker serves `zxai.dev` from the `zxai-trade` Pages project.
+Pages redirects legacy pages and public API reads to the new domain.
+The old private endpoints still handle authenticated clients on their original
+host. The Worker verifies Cloudflare Access for private requests on `zxai.dev`.
+Keep the same Access application, audience and team domain on both hosts.
+Yuzi also needs the site hostname in Turnstile and the API origin allowlist.
+
+Publish notes with a single Pages deploy. For Worker changes, deploy
+`sites/zxai-trade/blog/wrangler.jsonc` with `--env preview` first. Use the
+`blog-preview` Pages branch for the preview origin. Run
+`node --import tsx --test sites/zxai-trade/{blog/routes,functions}.test.mjs`
+to check redirects and API access locally.
 
 From a clean checkout with the Node version in `.node-version`, run:
 

@@ -1,3 +1,4 @@
+import { blogOrigin } from "../blog/urls.mjs";
 import { onRequest as briefing } from "../functions/api/briefings/latest.js";
 import { onRequest as status } from "../functions/api/public/status.js";
 import { onRequest as market } from "../functions/api/market/[[path]]";
@@ -16,7 +17,7 @@ export default {
     if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });
     // Use the production handlers on a fixed internal Request, never the PR's
     // host, authorization, or cookies. No request is sent to this public URL.
-    const target = publicReadUrl(url, "https://zxai.trade");
+    const target = publicReadUrl(url, blogOrigin);
     if (!target) return readError(404, "Public route not found");
     const cleanRequest = publicReadRequest(target);
     try {

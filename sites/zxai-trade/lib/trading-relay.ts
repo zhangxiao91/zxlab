@@ -1,7 +1,7 @@
 import { marketAgentPathAllowed } from "../../../functions/_lib/private-proxy";
 import { RiskReviewError, verifyCloudflareAccess, type RiskReviewEnv } from "../../../functions/_lib/risk/review";
+import { blogOrigin, legacyOrigin } from "../blog/urls.mjs";
 
-const site = "https://zxai.trade";
 const upstream = "https://beta.zxlab.pages.dev";
 const marketAgentPrefix = "/api/private/market-agent/";
 const postPaths = { review: "/api/risk/review", "parse-draft": "/api/holdings/parse-draft" } as const;
@@ -28,7 +28,7 @@ function fail(status: number, code: string, message: string) {
 }
 
 function validateRoute(url: URL, method: string, endpoint: Endpoint) {
-  if (url.origin !== site) return fail(404, "NOT_FOUND", "页面不存在。");
+  if (url.origin !== blogOrigin && url.origin !== legacyOrigin) return fail(404, "NOT_FOUND", "页面不存在。");
   if (endpoint === "market-agent") {
     if (!url.pathname.startsWith(marketAgentPrefix)) return fail(404, "NOT_FOUND", "页面不存在。");
     const suffix = url.pathname.slice(marketAgentPrefix.length - 1);
@@ -50,7 +50,7 @@ export async function forwardTradeRequest(context: TradeContext, endpoint: Endpo
 
   const origin = request.headers.get("Origin");
   const siteHint = request.headers.get("Sec-Fetch-Site");
-  if ((origin && origin !== site) || (siteHint && !["same-origin", "none"].includes(siteHint)) || (method !== "GET" && origin !== site)) {
+  if ((origin && origin !== url.origin) || (siteHint && !["same-origin", "none"].includes(siteHint)) || (method !== "GET" && origin !== url.origin)) {
     return fail(403, "ORIGIN_REQUIRED", "请从交易工作台执行此操作。");
   }
 
