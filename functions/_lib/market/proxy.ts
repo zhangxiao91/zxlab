@@ -9,7 +9,7 @@ export interface RiskMarketFunctionContext {
 }
 
 const DEFAULT_UPSTREAM = "https://zxlab-risk-market.zhangxiao9118.workers.dev";
-const ALLOWED_PATH = /^\/api\/market\/(?:snapshot|quotes|providers|status|news|announcements|bars\/[^/]+)$/;
+export const publicMarketPath = /^\/api\/market\/(?:snapshot|quotes|providers|status|news|announcements|bars\/[^/]+)$/;
 const RESPONSE_HEADERS = ["content-type", "cache-control", "etag", "last-modified"];
 
 function json(data: unknown, status: number) {
@@ -30,7 +30,7 @@ export async function proxyRiskMarket(context: RiskMarketFunctionContext): Promi
   }
 
   const incoming = new URL(context.request.url);
-  if (!ALLOWED_PATH.test(incoming.pathname)) {
+  if (!publicMarketPath.test(incoming.pathname)) {
     return json({ error: { code: "INVALID_MARKET_ROUTE", message: "不支持的行情路径" }, requestId }, 404);
   }
 

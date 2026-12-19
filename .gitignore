@@ -46,3 +46,6 @@ outputs/kai-html-eval-package/
 # local postmortem drafts and evidence; keep only reviewed records explicitly
 /docs/postmortems/*
 !/docs/postmortems/signal-access-send-2026-08-13.md
+
+# Standalone Pages release
+/.output/

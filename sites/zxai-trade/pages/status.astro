@@ -1,0 +1,78 @@
+---
+import Layout from "../../../src/layouts/Layout.astro";
+import "../../../src/styles/lab-status-shell.css";
+import "../../../src/styles/status.css";
+import "../../../src/styles/critical-visual-reset.css";
+---
+
+<Layout
+  publicPath="/status/"
+  title="Status | zxlab"
+  description="Public service health and Memory counters for ZXLab."
+>
+  <main class="status-page">
+    <section class="status-hero" aria-labelledby="status-title">
+      <div class="status-hero__copy">
+        <p class="status-kicker">ZX control room</p>
+        <h1 id="status-title">Public signals, private boundaries.</h1>
+        <p class="status-hero__intro">Core service health and Memory counters from ZXLab Runtime.</p>
+      </div>
+      <aside class="status-source-panel">
+        <span aria-hidden="true"></span>
+        <p>Runtime control plane</p>
+        <h2 id="headline" aria-live="polite">Connecting to Runtime.</h2>
+        <p id="freshness">Retrieving the latest service observations.</p>
+      </aside>
+    </section>
+    <section class="status-dashboard-section" aria-label="ZXLab public status dashboard">
+      <div class="status-dashboard">
+        <section class="status-overall">
+          <div>
+            <span class="status-indicator" id="indicator" data-state="unknown">
+              <span aria-hidden="true"></span><span id="state">Connecting</span>
+            </span>
+            <h2>System status</h2>
+          </div>
+          <dl><div><dt>Report generated</dt><dd><time id="generated">—</time></dd></div></dl>
+          <button class="status-refresh" type="button" id="refresh">
+            <span>Refresh status</span><span aria-hidden="true">↻</span>
+          </button>
+        </section>
+        <div class="status-module-grid">
+          <section class="status-module status-runtime">
+            <header>
+              <div><p>Core services</p><h2>Runtime</h2></div>
+              <span id="runtime-state">—</span>
+            </header>
+            <div class="runtime-module-body">
+              <strong id="runtime-count">—</strong>
+              <p>Core services operational at last observation</p>
+              <p>Last observed <time id="runtime-time">—</time></p>
+            </div>
+          </section>
+          <section class="status-module status-memory">
+            <header><div><p>Signal D1</p><h2>Memory</h2></div><span id="memory-state">—</span></header>
+            <div class="runtime-module-body">
+              <dl>
+                <div><dt>Active</dt><dd id="active">—</dd></div>
+                <div><dt>Review queue</dt><dd id="proposed">—</dd></div>
+              </dl>
+              <p>Last observed <time id="memory-time">—</time></p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <noscript><p>Enable JavaScript to read the current public status report.</p></noscript>
+  </main>
+  <footer slot="footer" class="site-footer"><p>Built by <a href="/about">zhangxiao</a>.</p></footer>
+  <script is:inline type="module" src="/status/public.js"></script>
+</Layout>
+
+<style is:global>
+  .status-page .status-module-grid { grid-template-rows: auto; }
+  .status-page .runtime-module-body { min-height: 9rem; }
+  .status-page .status-hero { min-height: 0; }
+  .status-page .status-dashboard-section { padding-bottom: clamp(3rem, 8vw, 7rem); }
+  .status-page .runtime-module-body time { font-size: .9rem; overflow-wrap: anywhere; }
+</style>

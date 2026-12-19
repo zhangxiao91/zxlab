@@ -41,7 +41,7 @@ const signalPathAllowed = (path: string, method: string) =>
   || path.startsWith("/api/memory/")
   || path.startsWith("/api/memory-candidates/");
 
-const marketAgentPathAllowed = (path: string, method: string) => {
+export const marketAgentPathAllowed = (path: string, method: string) => {
   if (path === "/ask") return method === "POST";
   if (path === "/runs" || path === "/watchlist" || path === "/portfolio-snapshot") return method === "GET" || method === "POST";
   if (["/today", "/profile", "/quality", "/export", "/alert-rule-drafts"].includes(path)) return method === "GET";
